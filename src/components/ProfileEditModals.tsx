@@ -494,7 +494,7 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[496px] min-h-[82dvh] sm:min-h-[700px] max-h-[94dvh] sm:max-h-[790px] bg-white dark:bg-slate-900 rounded-t-[34px] sm:rounded-[34px] shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col overflow-hidden text-left"
+        className="w-full max-w-[436px] max-h-[min(85dvh,736px)] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col overflow-hidden text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -504,10 +504,10 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
               <Building2 className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white font-display leading-tight truncate">
+              <h3 className="text-[16px] sm:text-[17px] font-extrabold text-slate-900 dark:text-white font-display leading-tight truncate">
                 Edit Identity &amp; Links
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[12.5px] text-slate-500 dark:text-slate-400 truncate">
                 Update credentials and add unique social or custom links
               </p>
             </div>
@@ -525,19 +525,19 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
         {/* Form Body */}
         <div className="p-5 overflow-y-auto space-y-4 flex-1">
           {duplicateNotice && (
-            <div className="px-3 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/80 text-[11px] font-semibold text-rose-700 dark:text-rose-300">
+            <div className="px-3 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/80 text-[12px] font-semibold text-rose-700 dark:text-rose-300">
               {duplicateNotice}
             </div>
           )}
 
           {/* Primary Credentials */}
           <div className="space-y-3">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+            <span className="text-[12px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
               Verified Credentials
             </span>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mb-1">
+              <label className="text-[12.5px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mb-1">
                 <Mail className="w-3.5 h-3.5 text-slate-400" />
                 <span>Work Email</span>
               </label>
@@ -546,12 +546,12 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
                 value={draftEmail}
                 onChange={(e) => setDraftEmail(e.target.value)}
                 placeholder="name@organization.com"
-                className="w-full text-xs px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
+                className="w-full text-[13.5px] px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mb-1">
+              <label className="text-[12.5px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mb-1">
                 <Linkedin className="w-3.5 h-3.5 text-[#0A66C2]" />
                 <span>LinkedIn Profile</span>
               </label>
@@ -560,12 +560,12 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
                 value={draftLinkedin}
                 onChange={(e) => setDraftLinkedin(e.target.value)}
                 placeholder="linkedin.com/in/your-handle"
-                className="w-full text-xs px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
+                className="w-full text-[13.5px] px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mb-1">
+              <label className="text-[12.5px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 mb-1">
                 <Github className="w-3.5 h-3.5 text-slate-800 dark:text-slate-200" />
                 <span>GitHub Profile</span>
               </label>
@@ -574,7 +574,7 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
                 value={draftGithub}
                 onChange={(e) => setDraftGithub(e.target.value)}
                 placeholder="github.com/your-handle"
-                className="w-full text-xs px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
+                className="w-full text-[13.5px] px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
               />
             </div>
           </div>
@@ -583,10 +583,10 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
           {draftLinks.length > 0 && (
             <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <span className="text-[12px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   Active Social &amp; Other Links ({draftLinks.length})
                 </span>
-                <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                   Live in Identity &amp; Credentials
                 </span>
               </div>
@@ -618,7 +618,7 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
                               handleUpdateExistingLink(link.id, 'label', e.target.value)
                             }
                             placeholder="Link label"
-                            className="flex-1 min-w-0 text-xs font-bold bg-transparent text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-indigo-500 py-0.5"
+                            className="flex-1 min-w-0 text-[13px] font-bold bg-transparent text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-indigo-500 py-0.5"
                           />
                         </div>
                         <button
@@ -636,14 +636,14 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
                         value={link.url}
                         onChange={(e) => handleUpdateExistingLink(link.id, 'url', e.target.value)}
                         placeholder={meta.placeholder}
-                        className={`w-full text-xs px-2.5 py-2 bg-white dark:bg-slate-900 rounded-xl border focus:outline-none text-slate-700 dark:text-slate-200 ${
+                        className={`w-full text-[13px] px-2.5 py-2 bg-white dark:bg-slate-900 rounded-xl border focus:outline-none text-slate-700 dark:text-slate-200 ${
                           isDup
                             ? 'border-rose-400 dark:border-rose-700 focus:border-rose-500'
                             : 'border-slate-200 dark:border-slate-700 focus:border-indigo-500'
                         }`}
                       />
                       {isDup && (
-                        <p className="text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                        <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
                           Duplicate link — this URL is already added.
                         </p>
                       )}
@@ -658,11 +658,11 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
           {availablePlatforms.length > 0 ? (
             <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <span className="text-[12px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   Add Social Media or Other Links
                 </span>
                 {pendingDrafts.length > 0 && (
-                  <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
+                  <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
                     {pendingDrafts.length} selected
                   </span>
                 )}
@@ -677,16 +677,16 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
                       key={opt.id}
                       type="button"
                       onClick={() => handleTogglePlatformChoice(opt.id)}
-                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border active:scale-95 ${
+                      className={`px-3 py-1.5 rounded-xl text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border active:scale-95 ${
                         isSelected
                           ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
                           : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-700'
                       }`}
                     >
                       {isSelected ? (
-                        <Check className="w-3 h-3 shrink-0 stroke-[2.5]" />
+                        <Check className="w-3.5 h-3.5 shrink-0 stroke-[2.5]" />
                       ) : (
-                        <SocialPlatformIcon platform={opt.id} className="w-3 h-3 shrink-0" />
+                        <SocialPlatformIcon platform={opt.id} className="w-3.5 h-3.5 shrink-0" />
                       )}
                       <span>{opt.label}</span>
                     </button>
@@ -716,7 +716,7 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
                             >
                               <SocialPlatformIcon platform={draft.platform} className="w-3.5 h-3.5" />
                             </div>
-                            <span className="text-[11px] font-bold text-slate-800 dark:text-slate-100 truncate">
+                            <span className="text-[12.5px] font-bold text-slate-800 dark:text-slate-100 truncate">
                               {meta.label}
                             </span>
                           </div>
@@ -737,7 +737,7 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
                               handleUpdatePendingDraft(draft.draftId, 'label', e.target.value)
                             }
                             placeholder="Display label"
-                            className="w-full text-xs px-2.5 py-2 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
+                            className="w-full text-[13px] px-2.5 py-2 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
                           />
                           <input
                             type="text"
@@ -752,7 +752,7 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
                               }
                             }}
                             placeholder={meta.placeholder}
-                            className={`w-full text-xs px-2.5 py-2 bg-white dark:bg-slate-900 rounded-xl border focus:outline-none text-slate-900 dark:text-white ${
+                            className={`w-full text-[13px] px-2.5 py-2 bg-white dark:bg-slate-900 rounded-xl border focus:outline-none text-slate-900 dark:text-white ${
                               isDup
                                 ? 'border-rose-400 dark:border-rose-700 focus:border-rose-500'
                                 : 'border-slate-200 dark:border-slate-700 focus:border-indigo-500'
@@ -760,7 +760,7 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
                           />
                         </div>
                         {isDup && (
-                          <p className="text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                          <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
                             This link is already added — enter a unique URL.
                           </p>
                         )}
@@ -772,9 +772,9 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
                     type="button"
                     onClick={handleAddSelectedLinks}
                     disabled={readyPendingCount === 0}
-                    className="w-full py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 disabled:opacity-50 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    className="w-full py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 disabled:opacity-50 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 text-[13px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="w-4 h-4" />
                     <span>
                       {readyPendingCount > 1
                         ? `Add ${readyPendingCount} Links to Profile`
@@ -783,14 +783,14 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
                   </button>
                 </div>
               ) : (
-                <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                <p className="text-[12px] text-slate-400 dark:text-slate-500">
                   Select one or more platforms above to enter their links and add them to Identity &amp; Credentials.
                 </p>
               )}
             </div>
           ) : (
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
-              <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500 text-center py-1">
+              <p className="text-[12px] font-medium text-slate-400 dark:text-slate-500 text-center py-1">
                 All available social media &amp; link platforms have been added.
               </p>
             </div>
@@ -802,7 +802,7 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+            className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[13px] font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
           >
             Close
           </button>
@@ -810,9 +810,9 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
             type="button"
             onClick={handleSaveAll}
             disabled={hasAnyDuplicate}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer disabled:cursor-not-allowed active:scale-[0.98]"
+            className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-[13px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer disabled:cursor-not-allowed active:scale-[0.98]"
           >
-            <Check className="w-3.5 h-3.5" />
+            <Check className="w-4 h-4" />
             <span>Save Changes</span>
           </button>
         </div>
@@ -974,7 +974,7 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 max-h-[88dvh] flex flex-col overflow-hidden text-left"
+        className="w-full max-w-[436px] max-h-[min(85dvh,736px)] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col overflow-hidden text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -984,10 +984,10 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
               <Trophy className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white font-display leading-tight truncate">
+              <h3 className="text-[16px] sm:text-[17px] font-extrabold text-slate-900 dark:text-white font-display leading-tight truncate">
                 Edit Key Achievements
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[12.5px] text-slate-500 dark:text-slate-400 truncate">
                 Changes update your profile immediately
               </p>
             </div>
@@ -1007,7 +1007,7 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
           {isEditingFormOpen ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900 dark:text-white">
+                <span className="text-[13.5px] font-bold text-slate-900 dark:text-white">
                   {isAddingNew ? 'New Achievement' : 'Edit Achievement'}
                 </span>
                 <button
@@ -1016,7 +1016,7 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
                     setEditingId(null);
                     setIsAddingNew(false);
                   }}
-                  className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                  className="text-[12.5px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
                 >
                   Back to list
                 </button>
@@ -1024,7 +1024,7 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
 
               {/* Icon Picker */}
               <div>
-                <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
+                <label className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
                   Icon
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -1046,7 +1046,7 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                <label className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                   Achievement Title
                 </label>
                 <input
@@ -1054,12 +1054,12 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   placeholder="e.g. Systems Architect of the Year"
-                  className="w-full text-xs px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
+                  className="w-full text-[13.5px] px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                <label className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                   Issuing Organization
                 </label>
                 <input
@@ -1067,13 +1067,13 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
                   value={formOrg}
                   onChange={(e) => setFormOrg(e.target.value)}
                   placeholder="e.g. IEEE / Stanford AI Lab"
-                  className="w-full text-xs px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
+                  className="w-full text-[13.5px] px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                  <label className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                     Year / Period
                   </label>
                   <input
@@ -1081,11 +1081,11 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
                     value={formYear}
                     onChange={(e) => setFormYear(e.target.value)}
                     placeholder="2025"
-                    className="w-full text-xs px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
+                    className="w-full text-[13.5px] px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                  <label className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                     Category Tag
                   </label>
                   <input
@@ -1093,13 +1093,13 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
                     value={formBadge}
                     onChange={(e) => setFormBadge(e.target.value)}
                     placeholder="Global Award"
-                    className="w-full text-xs px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
+                    className="w-full text-[13.5px] px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                <label className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                   Description
                 </label>
                 <textarea
@@ -1107,7 +1107,7 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
                   value={formDesc}
                   onChange={(e) => setFormDesc(e.target.value)}
                   placeholder="Describe the impact and verification context..."
-                  className="w-full text-xs px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white resize-none"
+                  className="w-full text-[13.5px] px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white resize-none"
                 />
               </div>
 
@@ -1115,9 +1115,9 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
                 type="button"
                 onClick={() => commitActiveForm(true)}
                 disabled={!formTitle.trim()}
-                className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed shadow-xs"
+                className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-[13px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed shadow-xs"
               >
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-4 h-4" />
                 <span>{isAddingNew ? 'Add Achievement Now' : 'Apply Achievement Update'}</span>
               </button>
             </div>
@@ -1125,41 +1125,41 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
             <>
               {/* Summary Metrics Editor */}
               <div className="space-y-2">
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                <span className="text-[12px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                   Highlights Summary
                 </span>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="text-[10px] font-semibold text-slate-400 block mb-1">
+                    <label className="text-[11.5px] font-semibold text-slate-400 block mb-1">
                       Honors
                     </label>
                     <input
                       type="text"
                       value={draftMetrics.honors}
                       onChange={(e) => handleMetricChange('honors', e.target.value)}
-                      className="w-full text-xs font-bold text-center px-2 py-2 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
+                      className="w-full text-[13.5px] font-bold text-center px-2 py-2 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-semibold text-slate-400 block mb-1">
+                    <label className="text-[11.5px] font-semibold text-slate-400 block mb-1">
                       Patents &amp; Papers
                     </label>
                     <input
                       type="text"
                       value={draftMetrics.patents}
                       onChange={(e) => handleMetricChange('patents', e.target.value)}
-                      className="w-full text-xs font-bold text-center px-2 py-2 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
+                      className="w-full text-[13.5px] font-bold text-center px-2 py-2 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-semibold text-slate-400 block mb-1">
+                    <label className="text-[11.5px] font-semibold text-slate-400 block mb-1">
                       Contributor
                     </label>
                     <input
                       type="text"
                       value={draftMetrics.contributor}
                       onChange={(e) => handleMetricChange('contributor', e.target.value)}
-                      className="w-full text-xs font-bold text-center px-2 py-2 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
+                      className="w-full text-[13.5px] font-bold text-center px-2 py-2 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
                     />
                   </div>
                 </div>
@@ -1169,16 +1169,16 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
               <button
                 type="button"
                 onClick={startAddItem}
-                className="w-full py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 text-[13px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-4 h-4" />
                 <span>Add Key Achievement</span>
               </button>
 
               {/* Achievements List */}
               <div className="space-y-2">
                 {draftList.length === 0 ? (
-                  <p className="text-center text-xs text-slate-400 py-6">
+                  <p className="text-center text-[13px] text-slate-400 py-6">
                     No achievements yet. Tap Add Key Achievement above to add one.
                   </p>
                 ) : (
@@ -1192,13 +1192,13 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
                           {item.icon}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          <h4 className="text-[13.5px] font-bold text-slate-900 dark:text-white truncate">
                             {item.title}
                           </h4>
-                          <p className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 truncate">
+                          <p className="text-[12px] font-medium text-indigo-600 dark:text-indigo-400 truncate">
                             {item.organization}
                           </p>
-                          <span className="text-[10px] font-mono text-slate-400 block mt-0.5">
+                          <span className="text-[11px] font-mono text-slate-400 block mt-0.5">
                             {item.year} · {item.badge}
                           </span>
                         </div>
@@ -1211,7 +1211,7 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
                           title="Edit achievement"
                           aria-label={`Edit ${item.title}`}
                         >
-                          <PencilLine className="w-3.5 h-3.5 stroke-[2]" />
+                          <PencilLine className="w-4 h-4 stroke-[2]" />
                         </button>
                         <button
                           type="button"
@@ -1220,7 +1220,7 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
                           title="Delete achievement immediately"
                           aria-label={`Delete ${item.title}`}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
@@ -1236,16 +1236,16 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+            className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[13px] font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
           >
             Close
           </button>
           <button
             type="button"
             onClick={handleSaveAll}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer active:scale-[0.98]"
+            className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer active:scale-[0.98]"
           >
-            <Check className="w-3.5 h-3.5" />
+            <Check className="w-4 h-4" />
             <span>Save Changes</span>
           </button>
         </div>

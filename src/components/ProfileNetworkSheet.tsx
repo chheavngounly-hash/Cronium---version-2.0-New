@@ -661,7 +661,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
         onClick={onClose}
       >
         <div
-          className="w-full max-w-lg bg-[#F8FAFC] dark:bg-slate-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-800 max-h-[88dvh] flex flex-col overflow-hidden text-left"
+          className="w-full max-w-[436px] bg-[#F8FAFC] dark:bg-slate-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-800 max-h-[min(85dvh,736px)] flex flex-col overflow-hidden text-left"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -677,10 +677,10 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                   <ArrowLeft className="w-4 h-4" />
                 </button>
                 <div className="min-w-0">
-                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white font-display leading-tight truncate">
+                  <h3 className="text-[16px] sm:text-[17px] font-extrabold text-slate-900 dark:text-white font-display leading-tight truncate">
                     {profileName}
                   </h3>
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                  <p className="text-[12.5px] font-medium text-slate-500 dark:text-slate-400 truncate">
                     {activeTab === 'communities'
                       ? `${communitiesCount} Verified Communities`
                       : `${connectionsCount.toLocaleString()} Network Connections`}
@@ -703,14 +703,14 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('communities')}
-                className={`py-3 px-3 text-xs font-bold transition-colors relative cursor-pointer flex items-center justify-center gap-1.5 ${
+                className={`py-3 px-3 text-[13.5px] font-bold transition-colors relative cursor-pointer flex items-center justify-center gap-1.5 ${
                   activeTab === 'communities'
                     ? 'text-indigo-600 dark:text-indigo-400'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
                 <span>Communities</span>
-                <span className="text-[11px] font-semibold tabular-nums text-slate-400 dark:text-slate-500">
+                <span className="text-[12px] font-semibold tabular-nums text-slate-400 dark:text-slate-500">
                   ({communitiesCount})
                 </span>
                 {activeTab === 'communities' && (
@@ -721,14 +721,14 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('connections')}
-                className={`py-3 px-3 text-xs font-bold transition-colors relative cursor-pointer flex items-center justify-center gap-1.5 ${
+                className={`py-3 px-3 text-[13.5px] font-bold transition-colors relative cursor-pointer flex items-center justify-center gap-1.5 ${
                   activeTab === 'connections'
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
                 <span>Connections</span>
-                <span className="text-[11px] font-semibold tabular-nums text-slate-400 dark:text-slate-500">
+                <span className="text-[12px] font-semibold tabular-nums text-slate-400 dark:text-slate-500">
                   ({connectionsCount.toLocaleString()})
                 </span>
                 {activeTab === 'connections' && (
@@ -739,15 +739,15 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
           </div>
 
           {/* Scrollable LinkedIn-style List */}
-          <div className="flex-1 overflow-y-auto px-2 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col">
+          <div className="flex-1 overflow-y-auto px-2.5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col">
             <div className="space-y-2.5 shrink-0">
             {activeTab === 'communities' ? (
               communitiesList.length === 0 ? (
                 <div className="py-12 px-4 text-center space-y-1.5">
-                  <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <p className="text-[13.5px] font-bold text-slate-700 dark:text-slate-200">
                     No communities joined yet
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[12px] text-slate-500 dark:text-slate-400">
                     Join matched servers on Home to see your active communities here.
                   </p>
                 </div>
@@ -774,7 +774,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                           });
                         }
                       }}
-                      className={`p-3 rounded-2xl border flex items-center justify-between gap-3 transition-colors ${
+                      className={`py-2.5 px-3 rounded-2xl border flex items-center justify-between gap-3 transition-colors ${
                         isHiddenFromOthers
                           ? 'bg-slate-50/90 dark:bg-slate-900/70 border-slate-200/90 dark:border-slate-800/90'
                           : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800'
@@ -835,7 +835,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                         {/* Details: Name, Status & Server Info ALWAYS visible and crisp */}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
-                            <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white truncate">
+                            <h4 className="text-[13.5px] sm:text-[14px] font-bold text-slate-900 dark:text-white truncate">
                               {community.name}
                             </h4>
                             {(() => {
@@ -850,7 +850,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                               );
                             })()}
                             {isHiddenFromOthers && (
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[9px] font-bold shrink-0">
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold shrink-0">
                                 <EyeOff className="w-2.5 h-2.5" />
                                 Hidden
                               </span>
@@ -859,7 +859,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
 
                           {/* Status — ALWAYS visible and crisp */}
                           <p
-                            className={`text-[11px] font-semibold mt-0.5 truncate ${
+                            className={`text-[12px] font-semibold mt-0.5 truncate ${
                               community.isOnlineStatus
                                 ? 'text-emerald-600 dark:text-emerald-400'
                                 : 'text-slate-500 dark:text-slate-400'
@@ -869,7 +869,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                           </p>
 
                           {/* Server Category & Member Count — ALWAYS visible and crisp */}
-                          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                          <div className="flex items-center gap-1.5 text-[12px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                             <span className="truncate">{community.category}</span>
                             <span aria-hidden="true">·</span>
                             <span className="shrink-0 tabular-nums">{community.membersLabel}</span>
@@ -890,21 +890,21 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                               kind: 'community',
                             });
                           }}
-                          className="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
+                          className="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 text-[12px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
                         >
-                          <Lock className="w-3 h-3" />
+                          <Lock className="w-3.5 h-3.5" />
                           <span>Unlock</span>
                         </button>
                       ) : isOwnProfile ? (
-                        <span className="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold flex items-center gap-1 shrink-0">
-                          <Check className="w-3 h-3" />
+                        <span className="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[12px] font-bold flex items-center gap-1 shrink-0">
+                          <Check className="w-3.5 h-3.5" />
                           <span>Joined</span>
                         </span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => toggleRequestCommunity(community.id)}
-                          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors ${
+                          className={`px-3 py-1.5 rounded-xl text-[12px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors ${
                             isRequested
                               ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
                               : 'bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200/80 dark:border-slate-700'
@@ -912,7 +912,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                         >
                           {isRequested ? (
                             <>
-                              <Check className="w-3 h-3" />
+                              <Check className="w-3.5 h-3.5" />
                               <span>Requested</span>
                             </>
                           ) : (
@@ -955,7 +955,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                         });
                       }
                     }}
-                    className={`p-3 rounded-2xl border flex items-center justify-between gap-3 transition-all ${
+                    className={`py-2.5 px-3 rounded-2xl border flex items-center justify-between gap-3 transition-all ${
                       isHiddenFromOthers
                         ? 'bg-slate-50/90 dark:bg-slate-900/70 border-slate-200/90 dark:border-slate-800/90'
                         : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800'
@@ -1028,7 +1028,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                       {/* Details: Name, Online Status & Role/Headline ALWAYS visible and crisp */}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white truncate">
+                          <h4 className="text-[13.5px] sm:text-[14px] font-bold text-slate-900 dark:text-white truncate">
                             {person.name}
                           </h4>
                           {(() => {
@@ -1042,11 +1042,11 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                               </span>
                             );
                           })()}
-                          <span className="text-[10px] font-medium text-slate-400 shrink-0">
+                          <span className="text-[11.5px] font-medium text-slate-400 shrink-0">
                             · {person.degree}
                           </span>
                           {isHiddenFromOthers && (
-                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[9px] font-bold shrink-0">
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold shrink-0">
                               <EyeOff className="w-2.5 h-2.5" />
                               Hidden
                             </span>
@@ -1055,7 +1055,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
 
                         {/* Status — ALWAYS visible and crisp */}
                         <p
-                          className={`text-[11px] font-semibold mt-0.5 truncate ${
+                          className={`text-[12px] font-semibold mt-0.5 truncate ${
                             person.isOnline
                               ? 'text-emerald-600 dark:text-emerald-400'
                               : 'text-slate-500 dark:text-slate-400'
@@ -1065,7 +1065,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                         </p>
 
                         {/* Role / Professional Status — ALWAYS visible and crisp */}
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        <p className="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                           {person.headline}
                         </p>
                       </div>
@@ -1084,9 +1084,9 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                             kind: 'connection',
                           });
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
+                        className="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 text-[12px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
                       >
-                        <Lock className="w-3 h-3" />
+                        <Lock className="w-3.5 h-3.5" />
                         <span>Unlock</span>
                       </button>
                     ) : isOwnProfile ? (
@@ -1105,10 +1105,10 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                           onClose();
                           onMessageUser?.(targetUser);
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-[11px] font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-all shadow-xs active:scale-95"
+                        className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-[12px] font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-all shadow-xs active:scale-95"
                         title={`Message ${person.name}`}
                       >
-                        <MessageSquare className="w-3 h-3" />
+                        <MessageSquare className="w-3.5 h-3.5" />
                         <span>Message</span>
                       </button>
                     ) : (
@@ -1118,7 +1118,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                           e.stopPropagation();
                           toggleFollow(person.id);
                         }}
-                        className={`px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors ${
+                        className={`px-3 py-1.5 rounded-xl text-[12px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors ${
                           isFollowing
                             ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
                             : 'bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
@@ -1126,12 +1126,12 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                       >
                         {isFollowing ? (
                           <>
-                            <Check className="w-3 h-3" />
+                            <Check className="w-3.5 h-3.5" />
                             <span>Following</span>
                           </>
                         ) : (
                           <>
-                            <UserPlus className="w-3 h-3" />
+                            <UserPlus className="w-3.5 h-3.5" />
                             <span>Follow</span>
                           </>
                         )}
