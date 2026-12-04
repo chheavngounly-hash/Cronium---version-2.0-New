@@ -65,6 +65,12 @@ class CrossPlatformSyncService {
     }
   }
 
+  public resetSessionCaches() {
+    this.memoryMessagesMap = {};
+    this.memoryDirectChats = null;
+    this.clearPersistedChatCaches();
+  }
+
   private getOrCreateDeviceId(): string {
     return 'dev_' + Math.random().toString(36).substring(2, 9);
   }
@@ -124,7 +130,8 @@ class CrossPlatformSyncService {
         senderAvatar:
           m.senderId === CURRENT_USER.id || m.senderId === 'current_user' || m.senderName === CURRENT_USER.name
             ? CURRENT_USER.avatar
-            : resolveGenderMatchedAvatar(m.senderName, m.senderAvatar),
+            : (m.senderAvatar && m.senderAvatar.trim()) ||
+              resolveGenderMatchedAvatar(m.senderName, m.senderAvatar),
       }));
     }
     return sanitized;
@@ -141,7 +148,9 @@ class CrossPlatformSyncService {
         ...chat,
         user: {
           ...chat.user,
-          avatar: resolveGenderMatchedAvatar(chat.user.name, chat.user.avatar),
+          avatar:
+            (chat.user.avatar && chat.user.avatar.trim()) ||
+            resolveGenderMatchedAvatar(chat.user.name, chat.user.avatar),
         },
       }));
     }
@@ -161,9 +170,9 @@ class CrossPlatformSyncService {
     const defaultDevices: SyncDevice[] = [
       {
         id: this.currentDeviceId,
-        name: 'iPhone 16 Pro',
+        name: 'iPhone 18 Pro Max',
         type: 'phone',
-        os: 'iOS 18.2 · Active Client',
+        os: 'iOS 20.1 · Active Client',
         lastSync: 'Live sync active',
         isCurrent: true,
         status: 'synced',

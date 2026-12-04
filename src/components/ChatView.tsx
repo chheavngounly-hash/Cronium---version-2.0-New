@@ -237,7 +237,9 @@ export const ChatView: React.FC<ChatViewProps> = ({
 }) => {
   const [showDmMenu, setShowDmMenu] = useState(false);
   const safeChatAvatar = !isServerChannel
-    ? resolveGenderMatchedAvatar(contactUser?.name || chatTitle, contactUser?.avatar || chatAvatar)
+    ? (contactUser?.avatar && contactUser.avatar.trim()) ||
+      (chatAvatar && chatAvatar.trim()) ||
+      resolveGenderMatchedAvatar(contactUser?.name || chatTitle, contactUser?.avatar || chatAvatar)
     : chatAvatar;
 
   const normalizeMessagesAvatars = (list: Message[]): Message[] =>
@@ -254,7 +256,9 @@ export const ChatView: React.FC<ChatViewProps> = ({
       }
       return {
         ...m,
-        senderAvatar: resolveGenderMatchedAvatar(m.senderName, m.senderAvatar),
+        senderAvatar:
+          (m.senderAvatar && m.senderAvatar.trim()) ||
+          resolveGenderMatchedAvatar(m.senderName, m.senderAvatar),
       };
     });
 
@@ -276,7 +280,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
   const [inputText, setInputText] = useState('');
   const [activeReference, setActiveReference] = useState<MessageReference | null>(null);
-  const [isPeerTyping, setIsPeerTyping] = useState(false);
+  const [typingPeer, setTypingPeer] = useState<{ name: string; avatar: string } | null>(null);
+  const isPeerTyping = typingPeer !== null;
   const [showEmojiPickerFor, setShowEmojiPickerFor] = useState<string | null>(null);
   const [activeMobileActionsMsgId, setActiveMobileActionsMsgId] = useState<string | null>(null);
   const [showInputEmojiPicker, setShowInputEmojiPicker] = useState(false);
@@ -285,16 +290,87 @@ export const ChatView: React.FC<ChatViewProps> = ({
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState('');
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+  const [isScrolledUp, setIsScrolledUp] = useState(false);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const isNearBottomRef = useRef<boolean>(true);
+  const lastChatScrollTopRef = useRef<number>(0);
+  const hideChatArrowTimerRef = useRef<number | null>(null);
+  const typingTimersRef = useRef<number[]>([]);
+  const remoteTypingClearRef = useRef<number | null>(null);
+  const typingSessionRef = useRef<number>(0);
+
+  const registerTypingTimer = (timerId: number) => {
+    typingTimersRef.current.push(timerId);
+  };
+
+  const clearAllTypingTimers = () => {
+    typingTimersRef.current.forEach((id) => window.clearTimeout(id));
+    typingTimersRef.current = [];
+    if (remoteTypingClearRef.current !== null) {
+      window.clearTimeout(remoteTypingClearRef.current);
+      remoteTypingClearRef.current = null;
+    }
+  };
+
+  const clearChatArrowTimer = () => {
+    if (hideChatArrowTimerRef.current !== null) {
+      window.clearTimeout(hideChatArrowTimerRef.current);
+      hideChatArrowTimerRef.current = null;
+    }
+  };
+
+  const scheduleHideChatArrow = () => {
+    clearChatArrowTimer();
+    hideChatArrowTimerRef.current = window.setTimeout(() => {
+      setShowScrollToBottom(false);
+      hideChatArrowTimerRef.current = null;
+    }, 1600);
+  };
+
+  useEffect(() => {
+    return () => {
+      clearChatArrowTimer();
+      clearAllTypingTimers();
+    };
+  }, []);
+
+  useEffect(() => {
+    clearAllTypingTimers();
+    typingSessionRef.current += 1;
+    setTypingPeer(null);
+    isNearBottomRef.current = true;
+    setIsScrolledUp(false);
+  }, [chatId]);
 
   const handleMessagesScroll = () => {
     const el = messagesContainerRef.current;
     if (!el) return;
-    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-    setShowScrollToBottom(distanceFromBottom > 110);
+    const currentTop = el.scrollTop;
+    const moved = Math.abs(currentTop - lastChatScrollTopRef.current) >= 2;
+    lastChatScrollTopRef.current = currentTop;
+
+    const distanceFromBottom = el.scrollHeight - currentTop - el.clientHeight;
+    const nearBottom = distanceFromBottom <= 140;
+    isNearBottomRef.current = nearBottom;
+    setIsScrolledUp(!nearBottom);
+
+    if (distanceFromBottom <= 110) {
+      clearChatArrowTimer();
+      setShowScrollToBottom(false);
+      return;
+    }
+
+    if (moved) {
+      setShowScrollToBottom(true);
+      scheduleHideChatArrow();
+    }
   };
 
   const scrollToLatestMessages = () => {
+    clearChatArrowTimer();
+    setShowScrollToBottom(false);
+    isNearBottomRef.current = true;
+    setIsScrolledUp(false);
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -693,23 +769,39 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
     // Simulated peer reply when online (no read receipts)
     if (!isOfflineMode) {
-
+      const targetChatId = chatId;
       if (!isServerChannel && contactUser) {
-        setTimeout(() => {
-          setIsPeerTyping(true);
-          setTimeout(async () => {
-            setIsPeerTyping(false);
-            const chosen = getPersonaResponse(contactUser, `🎙️ Voice Note (${duration}s)`);
+        const chosen = getPersonaResponse(contactUser, `🎙️ Voice Note (${duration}s)`);
+        const sessionToken = ++typingSessionRef.current;
+        const startTimer = window.setTimeout(() => {
+          const peerInfo = { name: contactUser.name, avatar: safeChatAvatar };
+          setTypingPeer(peerInfo);
+          syncService.broadcast('TYPING_STATUS', {
+            chatId: targetChatId,
+            isTyping: true,
+            peerName: peerInfo.name,
+            peerAvatar: peerInfo.avatar,
+          });
+          const finishTimer = window.setTimeout(async () => {
+            if (typingSessionRef.current === sessionToken) {
+              setTypingPeer(null);
+            }
+            syncService.broadcast('TYPING_STATUS', {
+              chatId: targetChatId,
+              isTyping: false,
+              peerName: peerInfo.name,
+              peerAvatar: peerInfo.avatar,
+            });
             const peerEncrypted = await encryptText(chosen);
             const peerMsgId = 'peer_' + Date.now();
             const peerTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
             const peerMsg: Message = {
               id: peerMsgId,
-              chatId,
+              chatId: targetChatId,
               senderId: contactUser.id,
               senderName: contactUser.name,
-              senderAvatar: contactUser.avatar,
+              senderAvatar: safeChatAvatar,
               text: chosen,
               timestamp: peerTime,
               createdAt: Date.now(),
@@ -723,29 +815,47 @@ export const ChatView: React.FC<ChatViewProps> = ({
             notificationService.notify({
               title: contactUser.name,
               body: chosen,
-              avatar: contactUser.avatar,
-              chatId,
+              avatar: safeChatAvatar,
+              chatId: targetChatId,
             });
-          }, 2400);
-        }, 1500);
+          }, 2200);
+          registerTypingTimer(finishTimer);
+        }, 700);
+        registerTypingTimer(startTimer);
       } else if (isServerChannel && serverCommunity && selectedChannel && serverMembers && serverMembers.length > 0) {
-        setTimeout(() => {
-          setIsPeerTyping(true);
-          setTimeout(async () => {
-            setIsPeerTyping(false);
-            const { responder, text } = getChannelDynamicResponse(
-              serverCommunity,
-              selectedChannel,
-              `Shared a ${duration}s voice note in #${selectedChannel.name}`,
-              serverMembers
-            );
+        const { responder, text } = getChannelDynamicResponse(
+          serverCommunity,
+          selectedChannel,
+          `Shared a ${duration}s voice note in #${selectedChannel.name}`,
+          serverMembers
+        );
+        const sessionToken = ++typingSessionRef.current;
+        const startTimer = window.setTimeout(() => {
+          const peerInfo = { name: responder.name, avatar: responder.avatar };
+          setTypingPeer(peerInfo);
+          syncService.broadcast('TYPING_STATUS', {
+            chatId: targetChatId,
+            isTyping: true,
+            peerName: peerInfo.name,
+            peerAvatar: peerInfo.avatar,
+          });
+          const finishTimer = window.setTimeout(async () => {
+            if (typingSessionRef.current === sessionToken) {
+              setTypingPeer(null);
+            }
+            syncService.broadcast('TYPING_STATUS', {
+              chatId: targetChatId,
+              isTyping: false,
+              peerName: peerInfo.name,
+              peerAvatar: peerInfo.avatar,
+            });
             const channelMsgId = 'chan_voice_resp_' + Date.now();
             const channelTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const channelEncrypted = await encryptText(text);
 
             const channelReplyMsg: Message = {
               id: channelMsgId,
-              chatId,
+              chatId: targetChatId,
               senderId: responder.id,
               senderName: responder.name,
               senderAvatar: responder.avatar,
@@ -763,10 +873,12 @@ export const ChatView: React.FC<ChatViewProps> = ({
               title: `${responder.name} in #${selectedChannel.name}`,
               body: text,
               avatar: responder.avatar,
-              chatId,
+              chatId: targetChatId,
             });
-          }, 1600);
-        }, 900);
+          }, 1900);
+          registerTypingTimer(finishTimer);
+        }, 600);
+        registerTypingTimer(startTimer);
       }
     }
   };
@@ -797,7 +909,17 @@ export const ChatView: React.FC<ChatViewProps> = ({
     prevMsgCountRef.current = messages.length;
   }, [messages, chatId]);
 
-  // Listen to cross-platform sync bus for real-time reactions and messages
+  // Smoothly keep typing indicator visible when peer starts typing while user is near the bottom
+  useEffect(() => {
+    if (typingPeer && isNearBottomRef.current) {
+      const rafId = window.requestAnimationFrame(() => {
+        scrollToBottom('smooth');
+      });
+      return () => window.cancelAnimationFrame(rafId);
+    }
+  }, [typingPeer]);
+
+  // Listen to cross-platform sync bus for real-time reactions, typing indicators, and messages
   useEffect(() => {
     const unsubscribe = syncService.subscribe((payload) => {
       if (payload.type === 'MESSAGE_SENT') {
@@ -807,6 +929,36 @@ export const ChatView: React.FC<ChatViewProps> = ({
             if (prev.some((m) => m.id === newMsg.id)) return prev;
             return [...prev, newMsg];
           });
+          if (newMsg.senderId !== CURRENT_USER.id) {
+            setTypingPeer(null);
+          }
+        }
+      } else if (payload.type === 'TYPING_STATUS') {
+        if (payload.deviceId === syncService.getDeviceId()) return;
+        const statusData = payload.data as {
+          chatId: string;
+          isTyping: boolean;
+          peerName?: string;
+          peerAvatar?: string;
+        };
+        if (statusData.chatId !== chatId) return;
+
+        if (remoteTypingClearRef.current !== null) {
+          window.clearTimeout(remoteTypingClearRef.current);
+          remoteTypingClearRef.current = null;
+        }
+
+        if (statusData.isTyping) {
+          setTypingPeer({
+            name: statusData.peerName || contactUser?.name || chatTitle,
+            avatar: statusData.peerAvatar || safeChatAvatar,
+          });
+          remoteTypingClearRef.current = window.setTimeout(() => {
+            setTypingPeer(null);
+            remoteTypingClearRef.current = null;
+          }, 4500);
+        } else {
+          setTypingPeer(null);
         }
       } else if (payload.type === 'REACTION_ADDED') {
         // Ignore events from own device to avoid double-toggling
@@ -837,7 +989,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
     });
 
     return () => unsubscribe();
-  }, [chatId]);
+  }, [chatId, chatTitle, contactUser?.name, safeChatAvatar]);
 
   // Handle Send Message
   const handleSendMessage = async (e?: React.FormEvent, overrideText?: string) => {
@@ -908,32 +1060,51 @@ export const ChatView: React.FC<ChatViewProps> = ({
     // Broadcast across devices
     syncService.broadcast('MESSAGE_SENT', newMsg);
 
-    // If online, trigger peer reply without read-receipt status updates
+    // If online, trigger peer typing indicator followed by reply
     if (!isOfflineMode) {
+      const targetChatId = chatId;
       const replyContext =
         messageText ||
         (attachmentToSend
           ? `[${attachmentToSend.type === 'image' ? 'Image' : attachmentToSend.type === 'code' ? 'Code' : 'File'}: ${attachmentToSend.name}]`
           : '');
 
-      // Immediate personalized peer response for direct messages
+      // Personalized peer response for direct messages
       if (!isServerChannel && contactUser) {
-        setTimeout(() => {
-          setIsPeerTyping(true);
-          // Peer types briefly then immediately replies with distinct persona response
-          setTimeout(async () => {
-            setIsPeerTyping(false);
-            const chosenReply = getPersonaResponse(contactUser, replyContext);
+        const chosenReply = getPersonaResponse(contactUser, replyContext);
+        const typingDurationMs = Math.min(2500, Math.max(1400, 1050 + chosenReply.length * 14));
+        const sessionToken = ++typingSessionRef.current;
+
+        const startTimer = window.setTimeout(() => {
+          const peerInfo = { name: contactUser.name, avatar: safeChatAvatar };
+          setTypingPeer(peerInfo);
+          syncService.broadcast('TYPING_STATUS', {
+            chatId: targetChatId,
+            isTyping: true,
+            peerName: peerInfo.name,
+            peerAvatar: peerInfo.avatar,
+          });
+
+          const finishTimer = window.setTimeout(async () => {
+            if (typingSessionRef.current === sessionToken) {
+              setTypingPeer(null);
+            }
+            syncService.broadcast('TYPING_STATUS', {
+              chatId: targetChatId,
+              isTyping: false,
+              peerName: peerInfo.name,
+              peerAvatar: peerInfo.avatar,
+            });
             const peerEncrypted = await encryptText(chosenReply);
             const peerMsgId = 'peer_' + Date.now();
             const peerTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
             const peerMsg: Message = {
               id: peerMsgId,
-              chatId,
+              chatId: targetChatId,
               senderId: contactUser.id,
               senderName: contactUser.name,
-              senderAvatar: contactUser.avatar,
+              senderAvatar: safeChatAvatar,
               text: chosenReply,
               timestamp: peerTime,
               createdAt: Date.now(),
@@ -950,32 +1121,53 @@ export const ChatView: React.FC<ChatViewProps> = ({
             notificationService.notify({
               title: contactUser.name,
               body: chosenReply,
-              avatar: contactUser.avatar,
-              chatId,
+              avatar: safeChatAvatar,
+              chatId: targetChatId,
             });
-          }, 800);
-        }, 300);
+          }, typingDurationMs);
+          registerTypingTimer(finishTimer);
+        }, 350);
+        registerTypingTimer(startTimer);
       }
 
       // Dynamic unique response in server channels from a verified member
       if (isServerChannel && serverCommunity && selectedChannel && serverMembers && serverMembers.length > 0) {
-        setTimeout(() => {
-          setIsPeerTyping(true);
-          setTimeout(async () => {
-            setIsPeerTyping(false);
-            const { responder, text } = getChannelDynamicResponse(
-              serverCommunity,
-              selectedChannel,
-              replyContext,
-              serverMembers
-            );
+        const { responder, text } = getChannelDynamicResponse(
+          serverCommunity,
+          selectedChannel,
+          replyContext,
+          serverMembers
+        );
+        const typingDurationMs = Math.min(2500, Math.max(1400, 1050 + text.length * 14));
+        const sessionToken = ++typingSessionRef.current;
+
+        const startTimer = window.setTimeout(() => {
+          const peerInfo = { name: responder.name, avatar: responder.avatar };
+          setTypingPeer(peerInfo);
+          syncService.broadcast('TYPING_STATUS', {
+            chatId: targetChatId,
+            isTyping: true,
+            peerName: peerInfo.name,
+            peerAvatar: peerInfo.avatar,
+          });
+
+          const finishTimer = window.setTimeout(async () => {
+            if (typingSessionRef.current === sessionToken) {
+              setTypingPeer(null);
+            }
+            syncService.broadcast('TYPING_STATUS', {
+              chatId: targetChatId,
+              isTyping: false,
+              peerName: peerInfo.name,
+              peerAvatar: peerInfo.avatar,
+            });
             const channelMsgId = 'chan_resp_' + Date.now();
             const channelTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const channelEncrypted = await encryptText(text);
 
             const channelReplyMsg: Message = {
               id: channelMsgId,
-              chatId,
+              chatId: targetChatId,
               senderId: responder.id,
               senderName: responder.name,
               senderAvatar: responder.avatar,
@@ -995,10 +1187,12 @@ export const ChatView: React.FC<ChatViewProps> = ({
               title: `${responder.name} in #${selectedChannel.name}`,
               body: text,
               avatar: responder.avatar,
-              chatId,
+              chatId: targetChatId,
             });
-          }, 850);
+          }, typingDurationMs);
+          registerTypingTimer(finishTimer);
         }, 350);
+        registerTypingTimer(startTimer);
       }
     }
   };
@@ -1202,8 +1396,10 @@ export const ChatView: React.FC<ChatViewProps> = ({
               />
               {!isServerChannel && (
                 <span
-                  className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 ${
-                    contactUser?.status === 'online'
+                  className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 transition-colors ${
+                    isPeerTyping
+                      ? 'bg-indigo-500 animate-pulse ring-2 ring-indigo-500/30'
+                      : contactUser?.status === 'online'
                       ? 'bg-emerald-500'
                       : contactUser?.status === 'away'
                       ? 'bg-amber-500'
@@ -1222,9 +1418,18 @@ export const ChatView: React.FC<ChatViewProps> = ({
               </div>
 
               <p className="text-[11px] font-medium text-slate-700 dark:text-slate-300 truncate leading-tight mt-0.5">
-                {isPeerTyping ? (
-                  <span className="text-slate-900 dark:text-slate-100 font-semibold flex items-center gap-1">
-                    <span className="animate-pulse">typing...</span>
+                {typingPeer ? (
+                  <span
+                    role="status"
+                    aria-live="polite"
+                    className="text-indigo-600 dark:text-indigo-400 font-semibold inline-flex items-center gap-1.5"
+                  >
+                    <span>{isServerChannel ? `${typingPeer.name} is typing` : 'typing'}</span>
+                    <span className="inline-flex items-center gap-0.5 pt-0.5" aria-hidden="true">
+                      <span className="w-1 h-1 rounded-full bg-indigo-500 dark:bg-indigo-400 typing-dot" />
+                      <span className="w-1 h-1 rounded-full bg-indigo-500 dark:bg-indigo-400 typing-dot typing-dot-delay-1" />
+                      <span className="w-1 h-1 rounded-full bg-indigo-500 dark:bg-indigo-400 typing-dot typing-dot-delay-2" />
+                    </span>
                   </span>
                 ) : isServerChannel ? (
                   channelTopic || 'Community discussion'
@@ -1383,7 +1588,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
           const peerName = !isServerChannel ? (contactUser?.name || chatTitle) : msg.senderName;
           const peerAvatar = !isServerChannel
             ? safeChatAvatar
-            : resolveGenderMatchedAvatar(peerName, msg.senderAvatar);
+            : (msg.senderAvatar && msg.senderAvatar.trim()) ||
+              resolveGenderMatchedAvatar(peerName, msg.senderAvatar);
 
           if (msg.isDeleted) {
             return (
@@ -1888,18 +2094,41 @@ export const ChatView: React.FC<ChatViewProps> = ({
           );
         })}
 
-        {/* Continuous Typing Indicator */}
-        {isPeerTyping && (
-          <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 animate-in fade-in duration-200 ml-1">
-            <img
-              src={chatAvatar}
-              alt="Typing"
-              className="w-6 h-6 rounded-full object-cover border border-slate-200 dark:border-slate-700"
-            />
-            <div className="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl rounded-bl-xs flex items-center gap-1.5 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce [animation-delay:-0.3s]" />
-              <span className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce [animation-delay:-0.15s]" />
-              <span className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce" />
+        {/* Visual Peer Typing Indicator Bubble */}
+        {typingPeer && (
+          <div
+            role="status"
+            aria-live="polite"
+            aria-label={`${typingPeer.name} is typing`}
+            className="flex items-start gap-2.5 max-w-[92%] sm:max-w-[85%] animate-in fade-in slide-in-from-bottom-2 duration-200"
+          >
+            <div className="relative shrink-0 mt-0.5">
+              <img
+                src={typingPeer.avatar}
+                alt={typingPeer.name}
+                className="w-9 h-9 rounded-full object-cover border border-slate-200/80 dark:border-slate-700 shadow-2xs"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-indigo-600 border-2 border-white dark:border-slate-900 animate-pulse"
+              />
+            </div>
+
+            <div className="flex flex-col items-start min-w-0">
+              <div className="flex items-baseline gap-1.5 mb-1 px-0.5">
+                <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[180px]">
+                  {typingPeer.name}
+                </span>
+                <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 shrink-0">
+                  is typing…
+                </span>
+              </div>
+
+              <div className="px-4 py-3 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-2xl rounded-tl-xs inline-flex items-center gap-1.5 shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400 typing-dot" />
+                <span className="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400 typing-dot typing-dot-delay-1" />
+                <span className="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400 typing-dot typing-dot-delay-2" />
+              </div>
             </div>
           </div>
         )}
@@ -1907,17 +2136,51 @@ export const ChatView: React.FC<ChatViewProps> = ({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Floating Scroll-to-Bottom Button (when scrolled above latest messages) */}
-      {showScrollToBottom && (
-        <button
-          type="button"
-          onClick={scrollToLatestMessages}
-          className="absolute bottom-[108px] left-1/2 -translate-x-1/2 z-30 w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 shadow-lg text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center transition-all active:scale-90 cursor-pointer animate-in fade-in zoom-in-90 duration-150"
-          title="Scroll to latest messages"
-          aria-label="Scroll to latest messages"
-        >
-          <ArrowDown className="w-4 h-4" />
-        </button>
+      {/* Floating Temporary Scroll-to-Bottom Button (appears only while actively scrolling above latest messages) */}
+      <button
+        type="button"
+        onClick={scrollToLatestMessages}
+        onPointerEnter={clearChatArrowTimer}
+        onPointerLeave={() => {
+          if (showScrollToBottom) scheduleHideChatArrow();
+        }}
+        aria-hidden={!showScrollToBottom}
+        tabIndex={showScrollToBottom ? 0 : -1}
+        className={`absolute bottom-[108px] left-1/2 -translate-x-1/2 z-30 w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 shadow-lg text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer touch-manipulation ${
+          showScrollToBottom
+            ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 scale-90 translate-y-1 pointer-events-none'
+        }`}
+        title="Scroll to latest messages"
+        aria-label="Scroll to latest messages"
+      >
+        <ArrowDown className="w-4 h-4" />
+      </button>
+
+      {/* Scrolled-Up Live Typing Bar (ensures users always see peer typing even when reading older messages) */}
+      {typingPeer && isScrolledUp && (
+        <div className="px-3.5 py-1.5 bg-indigo-50/90 dark:bg-slate-900/95 border-t border-indigo-100/90 dark:border-slate-800 flex items-center justify-between animate-in fade-in slide-in-from-bottom-1 duration-150">
+          <button
+            type="button"
+            onClick={scrollToLatestMessages}
+            className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:text-indigo-800 dark:hover:text-indigo-200 transition-colors cursor-pointer min-w-0"
+          >
+            <img
+              src={typingPeer.avatar}
+              alt={typingPeer.name}
+              className="w-5 h-5 rounded-full object-cover border border-indigo-200 dark:border-indigo-800 shrink-0"
+            />
+            <span className="truncate">{typingPeer.name} is typing</span>
+            <span className="inline-flex items-center gap-0.5 shrink-0" aria-hidden="true">
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 typing-dot" />
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 typing-dot typing-dot-delay-1" />
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 typing-dot typing-dot-delay-2" />
+            </span>
+          </button>
+          <span className="text-[10.5px] font-medium text-indigo-500 dark:text-indigo-400 shrink-0 ml-2">
+            Jump to latest
+          </span>
+        </div>
       )}
 
       {/* Active Reference / Quote Bar */}

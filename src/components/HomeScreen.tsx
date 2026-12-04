@@ -3,9 +3,15 @@ import { Sparkles, ArrowRight, ArrowLeft, Mic, Square, Check, ChevronRight, Chev
 import { Community, PromptHistoryItem, UserPlan } from '../types';
 import { notificationService } from '../services/notifications';
 import { PremiumUnlockModal } from './PremiumUnlockModal';
+import { CommunityLimitCard, CroniumProLimitsModal } from './CommunityLimitPanel';
 import { CroniumLogo } from './CroniumLogo';
 import { ServerAvatar } from './ServerAvatar';
-import { getTopFiveRelevantServers, extractTopicsFromPrompt, ensureUniqueServers } from '../utils/serverMatcher';
+import {
+  getTopFiveRelevantServers,
+  getRelevantServersRanked,
+  extractTopicsFromPrompt,
+  ensureUniqueServers,
+} from '../utils/serverMatcher';
 import { OnboardingGuidance } from './OnboardingGuidance';
 import { PromptHistoryModal } from './PromptHistoryModal';
 import { loadPromptHistory, savePromptHistoryItem, deletePromptHistoryItem, clearAllPromptHistory } from '../data/promptHistoryData';
@@ -370,6 +376,19 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [isSendingFeedback, setIsSendingFeedback] = useState(false);
   const [feedbackSentNotice, setFeedbackSentNotice] = useState<string | null>(null);
   const [feedbackHint, setFeedbackHint] = useState<string | null>(null);
+  const [extraMatchedCount, setExtraMatchedCount] = useState(0);
+  const [premiumBannerNotice, setPremiumBannerNotice] = useState<{
+    title: string;
+    subtitle: string;
+    highlightPlan?: 'plus' | 'pro';
+  } | null>(null);
+  const [showProLimitsModal, setShowProLimitsModal] = useState(false);
+
+  // Clamp extra loaded communities strictly whenever plan changes (Free: 5, Plus: 10, Pro: 15)
+  useEffect(() => {
+    const maxExtraForPlan = userPlan === 'pro' ? 10 : userPlan === 'plus' ? 5 : 0;
+    setExtraMatchedCount((prev) => Math.min(prev, maxExtraForPlan));
+  }, [userPlan]);
 
   const handleSubmitFeedback = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -757,6 +776,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       joinedNamesSet,
       joinedIdsSet
     );
+    setExtraMatchedCount(0);
     recordPromptToHistory('goals', finalInterestsList, finalHobbiesList, finalGoalsList, matched);
   };
 
@@ -875,6 +895,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       joinedNamesSet,
       joinedIdsSet
     );
+    setExtraMatchedCount(0);
     recordPromptToHistory('goals', finalInterests, finalHobbies, finalGoals, matched);
 
     // Clear all prompt inputs, selections, and round tracker for the next 3-prompt cycle
@@ -919,6 +940,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const handleSelectHistoricalPrompt = (item: PromptHistoryItem) => {
     setActiveHistoryPrompt(item);
+    setExtraMatchedCount(0);
     setShowHistoryModal(false);
 
     if (item.interests && item.interests.length > 0) {
@@ -960,7 +982,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   };
 
   // Only show unjoined communities; once joined, they are completely excluded from this section
-  const { joinedIdsSet, joinedNamesSet, unjoinedCommunities, displayCommunities } = useMemo(() => {
+  const {
+    joinedIdsSet,
+    joinedNamesSet,
+    unjoinedCommunities,
+    displayCommunities,
+    maxDiscoverableServers,
+    canLoadMoreWithinPlan,
+    hasReachedPlusLimit,
+    hasReachedProLimit,
+  } = useMemo(() => {
     const jIds = new Set(communities.filter((c) => c.joined).map((c) => c.id));
     const jNames = new Set(
       communities.filter((c) => c.joined).map((c) => c.name.trim().toLowerCase())
@@ -970,7 +1001,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       (c) => !c.joined && !jIds.has(c.id) && !jNames.has(c.name.trim().toLowerCase())
     );
 
-    const rawTopFive = getTopFiveRelevantServers(
+    const isPaidPlan = userPlan === 'plus' || userPlan === 'pro';
+    const maxForPlan = userPlan === 'pro' ? 15 : userPlan === 'plus' ? 10 : 5;
+    const effectiveExtra = isPaidPlan
+      ? Math.min(extraMatchedCount, Math.max(0, maxForPlan - 5))
+      : 0;
+
+    const rankedAll = getRelevantServersRanked(
       unjoined,
       (promptedInterests && promptedInterests.length > 0) ? promptedInterests : selectedInterests,
       (promptedHobbies && promptedHobbies.length > 0) ? promptedHobbies : selectedHobbies,
@@ -981,21 +1018,35 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       jIds
     );
 
-    const candidates = activeHistoryPrompt
-      ? activeHistoryPrompt.matchedServers
-      : rawTopFive;
+    let fullCandidatePool: Community[];
+    let targetLimit: number;
 
-    const filtered = ensureUniqueServers(
-      candidates.filter(
+    if (activeHistoryPrompt) {
+      const historyUnjoined = activeHistoryPrompt.matchedServers.filter(
         (c) => !c.joined && !jIds.has(c.id) && !jNames.has(c.name.trim().toLowerCase())
-      )
-    );
+      );
+      fullCandidatePool = ensureUniqueServers([...historyUnjoined, ...rankedAll]);
+      const baseCount = Math.min(Math.max(historyUnjoined.length, 5), maxForPlan);
+      targetLimit = Math.min(baseCount + effectiveExtra, maxForPlan);
+    } else {
+      fullCandidatePool = rankedAll;
+      targetLimit = Math.min(5 + effectiveExtra, maxForPlan);
+    }
+
+    const filtered = fullCandidatePool.slice(0, targetLimit);
 
     return {
       joinedIdsSet: jIds,
       joinedNamesSet: jNames,
       unjoinedCommunities: unjoined,
       displayCommunities: filtered,
+      maxDiscoverableServers: maxForPlan,
+      canLoadMoreWithinPlan:
+        isPaidPlan &&
+        targetLimit < maxForPlan &&
+        fullCandidatePool.length > filtered.length,
+      hasReachedPlusLimit: userPlan === 'plus' && targetLimit >= 10,
+      hasReachedProLimit: userPlan === 'pro' && targetLimit >= 15,
     };
   }, [
     communities,
@@ -1009,6 +1060,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     hasPrompted,
     loopStage,
     activeHistoryPrompt,
+    extraMatchedCount,
   ]);
 
   useEffect(() => {
@@ -2196,7 +2248,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     </div>
                     <button
                       type="button"
-                      onClick={() => setActiveHistoryPrompt(null)}
+                      onClick={() => {
+                        setActiveHistoryPrompt(null);
+                        setExtraMatchedCount(0);
+                      }}
                       className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[11px] font-bold transition-all cursor-pointer shrink-0 shadow-2xs active:scale-95"
                       title="Return to latest live recommended servers"
                     >
@@ -2262,15 +2317,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   </div>
                 )}
 
+                <div className="space-y-2.5">
                 {displayCommunities.map((community, cIdx) => (
                   <div
                     key={`${community.id}_${cIdx}`}
-                    className="px-3 py-3.5 sm:px-3.5 sm:py-4 rounded-[26px] transition-shadow duration-150 text-left flex flex-col gap-2.5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-500/70 shadow-2xs hover:shadow-[0_4px_16px_rgba(99,102,241,0.09)]"
+                    className="px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-[26px] transition-shadow duration-150 text-left flex flex-col gap-2 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-500/70 shadow-2xs hover:shadow-[0_4px_16px_rgba(99,102,241,0.09)]"
                   >
-                    <div className="flex items-center justify-between gap-3.5">
+                    <div className="flex items-center justify-between gap-3">
                       <div
                         onClick={() => onOpenCommunity?.(community)}
-                        className="flex items-center gap-3.5 min-w-0 cursor-pointer flex-1 group"
+                        className="flex items-center gap-3 min-w-0 cursor-pointer flex-1 group"
                       >
                         <ServerAvatar
                           community={community}
@@ -2284,7 +2340,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                           >
                             {community.name}
                           </h3>
-                          <div className="flex items-center gap-1.5 mt-1">
+                          <div className="flex items-center gap-1.5 mt-0.5">
                             <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0" />
                             <span className="text-[12px] font-medium text-slate-500 dark:text-slate-400 truncate">
                               {community.activeMembers} active members
@@ -2297,10 +2353,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       <div className="shrink-0">
                         <button
                           onClick={() => handleJoinCommunity(community)}
-                          className="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1 shadow-sm transition-all active:scale-95 cursor-pointer"
+                          className="h-9 min-w-[82px] px-4 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
                         >
                           <span>Join</span>
-                          <ChevronRight className="w-4 h-4 stroke-[2.2]" />
+                          <ChevronRight className="w-3.5 h-3.5 stroke-[2.2]" />
                         </button>
                       </div>
                     </div>
@@ -2319,16 +2375,94 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     )}
                   </div>
                 ))}
+                </div>
 
                 <div className="pt-1 pb-0.5 text-center">
-                  <button
-                    type="button"
-                    onClick={() => setShowPremiumModal(true)}
-                    className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline inline-flex items-center gap-1 cursor-pointer transition-colors py-1 select-none active:scale-95"
-                    title="Unlock more communities with a subscription"
-                  >
-                    <span>— More communities for you —</span>
-                  </button>
+                  {userPlan === 'free' ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPremiumBannerNotice(null);
+                        setShowPremiumModal(true);
+                      }}
+                      className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline inline-flex items-center gap-1 cursor-pointer transition-colors py-1 select-none active:scale-95"
+                      title="Unlock more communities with Cronium Plus or Pro"
+                    >
+                      <span>— More communities for you —</span>
+                    </button>
+                  ) : canLoadMoreWithinPlan ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const maxExtra = Math.max(0, maxDiscoverableServers - 5);
+                        setExtraMatchedCount((prev) => Math.min(prev + 5, maxExtra));
+                        notificationService.playSentChime();
+                      }}
+                      className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline inline-flex items-center gap-1 cursor-pointer transition-colors py-1 select-none active:scale-95"
+                      title={`Load 5 more relevant communities (up to ${maxDiscoverableServers} on ${userPlan === 'pro' ? 'Cronium Pro' : 'Cronium Plus'})`}
+                    >
+                      <span>— More communities for you —</span>
+                    </button>
+                  ) : hasReachedPlusLimit ? (
+                    <div className="space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPremiumBannerNotice({
+                            title: 'Cronium Plus Limit Reached (10/10 Servers)',
+                            subtitle:
+                              'Unlock Cronium Pro to discover up to 15 matched communities, plus 10 curated server joins and zero ads.',
+                            highlightPlan: 'pro',
+                          });
+                          setShowPremiumModal(true);
+                        }}
+                        className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline inline-flex items-center gap-1 cursor-pointer transition-colors py-1 select-none active:scale-95"
+                      >
+                        <span>— More communities for you —</span>
+                      </button>
+                      <CommunityLimitCard
+                        plan="plus"
+                        shownCount={displayCommunities.length}
+                        maxCount={10}
+                        onUnlockPro={() => {
+                          setPremiumBannerNotice({
+                            title: 'Cronium Plus Limit Reached (10/10 Servers)',
+                            subtitle:
+                              'Unlock Cronium Pro to discover up to 15 matched communities, plus 10 curated server joins and zero ads.',
+                            highlightPlan: 'pro',
+                          });
+                          setShowPremiumModal(true);
+                        }}
+                      />
+                    </div>
+                  ) : hasReachedProLimit ? (
+                    <div className="space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => setShowProLimitsModal(true)}
+                        className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline inline-flex items-center gap-1 cursor-pointer transition-colors py-1 select-none active:scale-95"
+                      >
+                        <span>— More communities for you —</span>
+                      </button>
+                      <CommunityLimitCard
+                        plan="pro"
+                        shownCount={displayCommunities.length}
+                        maxCount={15}
+                        joinedCount={joinedCount}
+                        maxJoinedSlots={maxAllowedSlots}
+                        onOpenProLimits={() => setShowProLimitsModal(true)}
+                        onRefinePrompt={() => {
+                          setActiveHistoryPrompt(null);
+                          setExtraMatchedCount(0);
+                          homeScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <span className="text-[11.5px] font-medium text-slate-400 dark:text-slate-500 py-1 inline-block">
+                      All matched communities shown
+                    </span>
+                  )}
                 </div>
               </div>
             ) : (
@@ -2382,7 +2516,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   <button
                     type="submit"
                     disabled={isSendingFeedback}
-                    className="py-2.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
+                    className="h-9 min-w-[82px] px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{isSendingFeedback ? 'Sending...' : 'Send'}</span>
@@ -2411,11 +2545,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {/* Premium Unlock Modal */}
       <PremiumUnlockModal
         isOpen={showPremiumModal}
-        onClose={() => setShowPremiumModal(false)}
+        onClose={() => {
+          setShowPremiumModal(false);
+          setPremiumBannerNotice(null);
+        }}
         onUnlock={(plan) => {
           const nextPlan = plan || 'pro';
           onUnlockPlan?.(nextPlan);
           setShowPremiumModal(false);
+          setPremiumBannerNotice(null);
           if (pendingCommunity) {
             onToggleJoin?.(pendingCommunity.id, pendingCommunity, true);
             const comm = { ...pendingCommunity, joined: true };
@@ -2427,6 +2565,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         }}
         joinedCount={joinedCount}
         currentPlan={userPlan}
+        bannerNotice={premiumBannerNotice}
+      />
+
+      {/* Cronium Pro Limitations Interface Modal */}
+      <CroniumProLimitsModal
+        isOpen={showProLimitsModal}
+        onClose={() => setShowProLimitsModal(false)}
+        shownCount={displayCommunities.length}
+        joinedCount={joinedCount}
+        maxJoinedSlots={maxAllowedSlots}
+        onRefinePrompt={() => {
+          setActiveHistoryPrompt(null);
+          setExtraMatchedCount(0);
+          homeScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onManagePlans={() => {
+          setPremiumBannerNotice(null);
+          setShowPremiumModal(true);
+        }}
       />
 
       {/* Prompt History & Past Matched Servers Modal */}

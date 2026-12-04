@@ -3,7 +3,6 @@ import {
   X,
   ArrowLeft,
   Users,
-  CheckCircle2,
   Lock,
   ChevronRight,
   Crown,
@@ -29,32 +28,11 @@ import {
   roboticsServerAvatar,
   startupServerAvatar,
   researchServerAvatar,
-  portraitAnnaSan,
-  portraitAlexanderPatrick,
-  portraitClassieWilley,
-  portraitGeorgeAllan,
-  portraitHiroshiTanaka,
-  portraitElenaRostova,
-  portraitMarcusVance,
-  portraitPriyaPatel,
-  portraitLiamChen,
-  portraitAmaraOkafor,
-  portraitAstridLindholm,
-  portraitCamilleLaurent,
-  portraitEvelynFoster,
-  portraitMayaLin,
-  portraitNadiaChernova,
-  portraitZoeKim,
-  portraitAntonZeilinger,
-  portraitJasonZhao,
-  portraitKaelenMiller,
-  portraitKenjiTakahashi,
-  portraitMalikWashington,
-  portraitMateoSilva,
-  portraitTariqAlmansoor,
 } from '../data/mockData';
+import { getUniqueConnectionsForProfile } from '../data/uniqueServerRoster';
 import { PremiumUnlockModal } from './PremiumUnlockModal';
 import { getProfileBadgeStyle } from '../utils/profileBadge';
+import { TapButton } from '../utils/mobileTap';
 
 interface ProfileNetworkSheetProps {
   isOpen: boolean;
@@ -108,8 +86,8 @@ const NETWORK_COMMUNITIES_POOL: NetworkCommunityItem[] = [
     name: 'AI & Machine Learning Hub',
     avatar: aiNexusAvatar,
     category: 'Artificial Intelligence · Systems',
-    membersLabel: '14.8K members',
-    status: 'Active · 412 online',
+    membersLabel: '842 members',
+    status: 'Active · 194 online',
     isOnlineStatus: true,
     mutualLabel: '19 mutual connections',
   },
@@ -118,8 +96,8 @@ const NETWORK_COMMUNITIES_POOL: NetworkCommunityItem[] = [
     name: 'Quantum Systems Collective',
     avatar: quantumTopologyAvatar,
     category: 'Quantum Computing · Cryptography',
-    membersLabel: '6.2K members',
-    status: 'Verified · 184 online',
+    membersLabel: '618 members',
+    status: 'Verified · 128 online',
     isOnlineStatus: true,
     mutualLabel: '11 mutual connections',
   },
@@ -128,8 +106,8 @@ const NETWORK_COMMUNITIES_POOL: NetworkCommunityItem[] = [
     name: 'Autonomous Robotics Guild',
     avatar: bipedalRoboticsAvatar,
     category: 'Robotics · Edge Perception',
-    membersLabel: '9.4K members',
-    status: 'Active · 236 online',
+    membersLabel: '764 members',
+    status: 'Active · 162 online',
     isOnlineStatus: true,
     mutualLabel: '14 mutual connections',
   },
@@ -138,7 +116,7 @@ const NETWORK_COMMUNITIES_POOL: NetworkCommunityItem[] = [
     name: 'Founders & Venture Builders',
     avatar: ventureBuildersAvatar,
     category: 'Startups · Deep Tech Capital',
-    membersLabel: '18.1K members',
+    membersLabel: '912 members',
     status: 'Host · Live Discussion',
     isOnlineStatus: true,
     mutualLabel: '27 mutual connections',
@@ -148,8 +126,8 @@ const NETWORK_COMMUNITIES_POOL: NetworkCommunityItem[] = [
     name: 'Beyond Earth Explorers',
     avatar: cosmicOrbitalAvatar,
     category: 'Aerospace · Orbital Telemetry',
-    membersLabel: '7.9K members',
-    status: 'Active · 129 online',
+    membersLabel: '536 members',
+    status: 'Active · 109 online',
     isOnlineStatus: true,
     mutualLabel: '9 mutual connections',
   },
@@ -158,7 +136,7 @@ const NETWORK_COMMUNITIES_POOL: NetworkCommunityItem[] = [
     name: 'Frontier Research Fellows',
     avatar: researchServerAvatar,
     category: 'Peer Review · Open Science',
-    membersLabel: '11.3K members',
+    membersLabel: '684 members',
     status: 'Core Member · Active',
     isOnlineStatus: true,
     mutualLabel: '16 mutual connections',
@@ -168,8 +146,8 @@ const NETWORK_COMMUNITIES_POOL: NetworkCommunityItem[] = [
     name: 'Zero-to-One Product Leaders',
     avatar: startupServerAvatar,
     category: 'Product Architecture · Scale',
-    membersLabel: '12.6K members',
-    status: 'Active · 205 online',
+    membersLabel: '828 members',
+    status: 'Active · 174 online',
     isOnlineStatus: true,
     mutualLabel: '22 mutual connections',
   },
@@ -178,7 +156,7 @@ const NETWORK_COMMUNITIES_POOL: NetworkCommunityItem[] = [
     name: 'Spatial Design & HCI Lab',
     avatar: creativeCanvasAvatar,
     category: 'Interaction Design · Interfaces',
-    membersLabel: '8.5K members',
+    membersLabel: '592 members',
     status: 'Verified · 98 online',
     isOnlineStatus: true,
     mutualLabel: '8 mutual connections',
@@ -188,7 +166,7 @@ const NETWORK_COMMUNITIES_POOL: NetworkCommunityItem[] = [
     name: 'Acoustic DSP & Audio Craft',
     avatar: analogSynthAvatar,
     category: 'Audio Engineering · Signal Lab',
-    membersLabel: '5.1K members',
+    membersLabel: '418 members',
     status: 'Quiet · 42 online',
     isOnlineStatus: false,
     mutualLabel: '6 mutual connections',
@@ -198,8 +176,8 @@ const NETWORK_COMMUNITIES_POOL: NetworkCommunityItem[] = [
     name: 'Real-Time Simulation Engines',
     avatar: gameEngineAvatar,
     category: 'Graphics · Physics Compute',
-    membersLabel: '10.2K members',
-    status: 'Active · 167 online',
+    membersLabel: '746 members',
+    status: 'Active · 148 online',
     isOnlineStatus: true,
     mutualLabel: '13 mutual connections',
   },
@@ -208,7 +186,7 @@ const NETWORK_COMMUNITIES_POOL: NetworkCommunityItem[] = [
     name: 'Executive Alpine & Trail Guild',
     avatar: alpineExplorersAvatar,
     category: 'Endurance · Outdoor Leadership',
-    membersLabel: '4.7K members',
+    membersLabel: '384 members',
     status: 'Weekend Sync · 61 online',
     isOnlineStatus: false,
     mutualLabel: '5 mutual connections',
@@ -218,266 +196,70 @@ const NETWORK_COMMUNITIES_POOL: NetworkCommunityItem[] = [
     name: 'Hardware Enclave & Silicon Core',
     avatar: roboticsServerAvatar,
     category: 'Semiconductors · Security',
-    membersLabel: '6.8K members',
+    membersLabel: '654 members',
     status: 'Verified · 115 online',
     isOnlineStatus: true,
     mutualLabel: '12 mutual connections',
   },
-];
-
-const NETWORK_CONNECTIONS_POOL: NetworkConnectionItem[] = [
   {
-    id: 'conn_anna',
-    name: 'Anna San',
-    avatar: portraitAnnaSan,
-    headline: 'Lead Architect @ Cerebras Systems • Wafer-Scale AI',
-    company: 'Cerebras Systems',
-    status: 'Online',
-    isOnline: true,
-    mutualLabel: '34 mutual connections',
-    degree: '1st',
-  },
-  {
-    id: 'conn_hiroshi',
-    name: 'Dr. Hiroshi Tanaka',
-    avatar: portraitHiroshiTanaka,
-    headline: 'Principal Quantum Physicist & JAXA Fellow',
-    company: 'JAXA Quantum Lab',
-    status: 'Active now',
-    isOnline: true,
-    mutualLabel: '28 mutual connections',
-    degree: '1st',
-  },
-  {
-    id: 'conn_elena',
-    name: 'Elena Rostova',
-    avatar: portraitElenaRostova,
-    headline: 'Neuromorphic Hardware Researcher • ETH Zurich Alum',
-    company: 'Quantum Neuromorphic Lab',
-    status: 'Online',
-    isOnline: true,
-    mutualLabel: '21 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_alexander',
-    name: 'Alexander Patrick',
-    avatar: portraitAlexanderPatrick,
-    headline: 'Staff Research Fellow @ Stanford AI & Robotics Lab',
-    company: 'Stanford Robotics Lab',
-    status: 'Verified · Online',
-    isOnline: true,
-    mutualLabel: '41 mutual connections',
-    degree: '1st',
-  },
-  {
-    id: 'conn_marcus',
-    name: 'Dr. Marcus Vance',
-    avatar: portraitMarcusVance,
-    headline: 'Distributed Systems Fellow • Compiler Architect',
-    company: 'Decentralized Protocol Core',
-    status: 'Active 10m ago',
-    isOnline: false,
-    mutualLabel: '19 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_priya',
-    name: 'Priya Patel',
-    avatar: portraitPriyaPatel,
-    headline: 'CleanTech Microgrid Specialist • Energy Researcher',
-    company: 'Global CleanTech Alliance',
-    status: 'Online',
-    isOnline: true,
-    mutualLabel: '16 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_liam',
-    name: 'Liam Chen',
-    avatar: portraitLiamChen,
-    headline: 'Lead Engine Architect • Low-Latency Systems',
-    company: 'Engine Labs',
-    status: 'Active 4m ago',
-    isOnline: true,
-    mutualLabel: '25 mutual connections',
-    degree: '1st',
-  },
-  {
-    id: 'conn_classie',
-    name: 'Classie Willey',
-    avatar: portraitClassieWilley,
-    headline: 'AI Product Lead • Workplace Culture Advocate',
-    company: 'World Changers Mindset',
-    status: 'Online',
-    isOnline: true,
-    mutualLabel: '18 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_george',
-    name: 'George Allan',
-    avatar: portraitGeorgeAllan,
-    headline: 'Senior Infrastructure Engineer @ TensorCloud',
-    company: 'TensorCloud Infrastructure',
-    status: 'Online · Open to collaborate',
-    isOnline: true,
-    mutualLabel: '15 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_amara',
-    name: 'Amara Okafor',
-    avatar: portraitAmaraOkafor,
-    headline: 'Bio-Computing Systems Researcher • Oxford Alum',
-    company: 'Pan-African Genomics',
-    status: 'Online',
-    isOnline: true,
-    mutualLabel: '23 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_kenji',
-    name: 'Kenji Takahashi',
-    avatar: portraitKenjiTakahashi,
-    headline: 'Aerospace Propulsion & Spacecraft Guidance Lead',
-    company: 'Spacecraft Dynamics Core',
-    status: 'Away',
-    isOnline: false,
-    mutualLabel: '12 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_camille',
-    name: 'Camille Laurent',
-    avatar: portraitCamilleLaurent,
-    headline: 'Spatial Audio DSP & Procedural Acoustics Researcher',
-    company: 'Paris Audio Labs',
-    status: 'Verified · Online',
-    isOnline: true,
-    mutualLabel: '14 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_zoe',
-    name: 'Zoe Kim',
-    avatar: portraitZoeKim,
-    headline: 'Design Systems Architect & HCI Research Lead',
-    company: 'Interaction Science Institute',
-    status: 'Online',
-    isOnline: true,
-    mutualLabel: '29 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_tariq',
-    name: 'Tariq Al-Mansoor',
-    avatar: portraitTariqAlmansoor,
-    headline: 'Smart Urban Grids & Autonomous Mobility Architect',
-    company: 'Future Cities Core',
-    status: 'Active 15m ago',
-    isOnline: false,
-    mutualLabel: '11 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_astrid',
-    name: 'Astrid Lindholm',
-    avatar: portraitAstridLindholm,
-    headline: 'Principal Cryptography Engineer • Nordic Mesh',
-    company: 'Nordic Security Labs',
-    status: 'Online',
-    isOnline: true,
-    mutualLabel: '17 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_jason',
-    name: 'Jason Zhao',
-    avatar: portraitJasonZhao,
-    headline: 'Staff ML Infrastructure Engineer • Edge Compute',
-    company: 'HyperScale AI',
-    status: 'Active now',
-    isOnline: true,
-    mutualLabel: '20 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_maya',
-    name: 'Maya Lin',
-    avatar: portraitMayaLin,
-    headline: 'Director of Robotics Perception & Sensor Fusion',
-    company: 'Apex Autonomy',
-    status: 'Online',
-    isOnline: true,
-    mutualLabel: '13 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_kaelen',
-    name: 'Kaelen Miller',
-    avatar: portraitKaelenMiller,
-    headline: 'Founding Partner • Frontier Hardware Ventures',
-    company: 'Frontier Ventures',
-    status: 'Away',
-    isOnline: false,
-    mutualLabel: '26 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_evelyn',
-    name: 'Evelyn Foster',
-    avatar: portraitEvelynFoster,
-    headline: 'VP of Systems Engineering • Sovereign Cloud',
-    company: 'Sovereign Systems',
-    status: 'Online',
-    isOnline: true,
-    mutualLabel: '19 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_malik',
-    name: 'Malik Washington',
-    avatar: portraitMalikWashington,
-    headline: 'Distributed Consensus & Zero-Knowledge Researcher',
-    company: 'ZK Core Foundation',
-    status: 'Active now',
-    isOnline: true,
-    mutualLabel: '22 mutual connections',
-    degree: '2nd',
-  },
-  {
-    id: 'conn_nadia',
-    name: 'Nadia Chernova',
-    avatar: portraitNadiaChernova,
-    headline: 'Principal Photonic Computing Scientist',
-    company: 'Optical Compute Lab',
-    status: 'Online',
-    isOnline: true,
+    id: 'nc_bio_compute',
+    name: 'Computational Biology Circle',
+    avatar: researchServerAvatar,
+    category: 'Protein Folding · Genomics',
+    membersLabel: '472 members',
+    status: 'Active · 89 online',
+    isOnlineStatus: true,
     mutualLabel: '10 mutual connections',
-    degree: '2nd',
   },
   {
-    id: 'conn_mateo',
-    name: 'Mateo Silva',
-    avatar: portraitMateoSilva,
-    headline: 'Lead Autonomous Flight Systems Engineer',
-    company: 'AeroMesh Dynamics',
-    status: 'Active 8m ago',
-    isOnline: false,
-    mutualLabel: '14 mutual connections',
-    degree: '2nd',
+    id: 'nc_zk_protocols',
+    name: 'Zero-Knowledge & Mesh Core',
+    avatar: quantumTopologyAvatar,
+    category: 'Cryptography · Formal Proofs',
+    membersLabel: '528 members',
+    status: 'Verified · 112 online',
+    isOnlineStatus: true,
+    mutualLabel: '15 mutual connections',
   },
   {
-    id: 'conn_anton',
-    name: 'Dr. Anton Zeilinger',
-    avatar: portraitAntonZeilinger,
-    headline: 'Quantum Entanglement & Photonics Advisor',
-    company: 'Vienna Quantum Institute',
-    status: 'Verified · Online',
-    isOnline: true,
-    mutualLabel: '31 mutual connections',
-    degree: '2nd',
+    id: 'nc_climate_grids',
+    name: 'Grid-Scale CleanTech Lab',
+    avatar: alpineExplorersAvatar,
+    category: 'Microgrids · Storage Systems',
+    membersLabel: '496 members',
+    status: 'Active · 84 online',
+    isOnlineStatus: true,
+    mutualLabel: '7 mutual connections',
+  },
+  {
+    id: 'nc_rust_systems',
+    name: 'Deterministic Systems Guild',
+    avatar: aiNexusAvatar,
+    category: 'Compilers · Embedded Rust',
+    membersLabel: '712 members',
+    status: 'Active · 156 online',
+    isOnlineStatus: true,
+    mutualLabel: '18 mutual connections',
+  },
+  {
+    id: 'nc_indie_shaders',
+    name: 'Procedural Graphics Collective',
+    avatar: creativeCanvasAvatar,
+    category: 'WebGPU · Real-Time Shaders',
+    membersLabel: '364 members',
+    status: 'Active · 74 online',
+    isOnlineStatus: true,
+    mutualLabel: '9 mutual connections',
+  },
+  {
+    id: 'nc_orbital_comms',
+    name: 'Deep Space Telemetry Network',
+    avatar: cosmicOrbitalAvatar,
+    category: 'RF Links · Constellation Ops',
+    membersLabel: '294 members',
+    status: 'Quiet · 38 online',
+    isOnlineStatus: false,
+    mutualLabel: '6 mutual connections',
   },
 ];
 
@@ -583,10 +365,14 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
       return ownCommunities
         .filter((c) => c.joined)
         .map((c) => {
-          const total = c.totalMembers || c.membersCount || 1200;
-          const online = c.onlineCount || c.activeMembers || 48;
-          const membersLabel =
-            total >= 1000 ? `${(total / 1000).toFixed(1)}K members` : `${total} members`;
+          const rawTotal = c.totalMembers || c.membersCount || 486;
+          const total =
+            rawTotal >= 1000
+              ? 420 + (computeHash(c.id || c.name) % 520)
+              : rawTotal;
+          const rawOnline = c.onlineCount || c.activeMembers || 48;
+          const online = Math.min(rawOnline, Math.max(12, total - 15));
+          const membersLabel = `${total} members`;
           return {
             id: c.id,
             name: c.name,
@@ -611,28 +397,45 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
     return shuffled.slice(0, count);
   }, [isOwnProfile, ownCommunities, hash, communitiesCount]);
 
-  const connectionsList = useMemo(() => {
-    const normalizeOwner = (n: string) =>
-      n.trim().toLowerCase().replace(/^(dr\.?|prof\.?|chef|grandmaster)\s+/i, '');
-    const normOwner = normalizeOwner(profileName);
-    const eligible = NETWORK_CONNECTIONS_POOL.filter(
-      (c) => normalizeOwner(c.name) !== normOwner
-    );
-    const shuffled = [...eligible];
-    let s = (hash * 3 + 17) >>> 0;
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-      const j = s % (i + 1);
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    return shuffled.slice(0, Math.min(12, shuffled.length));
-  }, [hash, profileName]);
+  const connectionsList = useMemo<NetworkConnectionItem[]>(() => {
+    const uniquePeers = getUniqueConnectionsForProfile(profileId, profileName, 12);
+    return uniquePeers.map((peer, idx) => {
+      const isOnline = peer.status === 'online';
+      const statusText = isOnline
+        ? idx % 3 === 0
+          ? 'Verified · Online'
+          : idx % 3 === 1
+          ? 'Online'
+          : 'Active now'
+        : peer.status === 'away'
+        ? idx % 2 === 0
+          ? 'Away'
+          : 'Active 12m ago'
+        : 'Active 25m ago';
+      const mutualCount = 7 + ((hash + idx * 7) % 29);
+      return {
+        id: peer.id,
+        name: peer.name,
+        avatar: peer.avatar,
+        headline: peer.headline,
+        company: peer.company,
+        status: statusText,
+        isOnline,
+        mutualLabel: `${mutualCount} mutual connections`,
+        degree: idx < 4 ? '1st' : '2nd',
+      };
+    });
+  }, [hash, profileId, profileName]);
 
   if (!isOpen) return null;
 
   const isFreePlan = userPlan === 'free';
-  const communitiesBlurStart = Math.ceil((communitiesList.length * 2) / 3);
-  const connectionsBlurStart = Math.ceil((connectionsList.length * 2) / 3);
+  const isJenniesProfile =
+    isOwnProfile ||
+    profileId === 'user_jennies' ||
+    profileName.trim().toLowerCase() === 'jennies vance';
+  const communitiesBlurStart = Math.max(1, Math.ceil((communitiesList.length * 2) / 3));
+  const connectionsBlurStart = Math.max(1, Math.ceil((connectionsList.length * 2) / 3));
 
   const toggleFollow = (id: string) => {
     setFollowedIds((prev) => {
@@ -668,14 +471,13 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
           <div className="bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
             <div className="px-4 py-3.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <button
-                  type="button"
-                  onClick={onClose}
+                <TapButton
+                  onAction={onClose}
                   className="w-9 h-9 -ml-1 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                   aria-label="Back to profile"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                </button>
+                </TapButton>
                 <div className="min-w-0">
                   <h3 className="text-[16px] sm:text-[17px] font-extrabold text-slate-900 dark:text-white font-display leading-tight truncate">
                     {profileName}
@@ -688,14 +490,13 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={onClose}
+              <TapButton
+                onAction={onClose}
                 className="w-9 h-9 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 aria-label="Close network viewer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </TapButton>
             </div>
 
             {/* LinkedIn-style Tab Switcher */}
@@ -753,7 +554,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                 </div>
               ) : (
                 communitiesList.map((community, idx) => {
-                  const isBlurred = !isOwnProfile && isFreePlan && idx >= communitiesBlurStart;
+                  const isBlurred = !isJenniesProfile && idx >= communitiesBlurStart;
                   const isRequested = requestedCommunityIds.has(community.id);
                   const isHiddenFromOthers =
                     isOwnProfile &&
@@ -832,8 +633,8 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                           )}
                         </button>
 
-                        {/* Details: Name, Status & Server Info ALWAYS visible and crisp */}
-                        <div className="min-w-0 flex-1">
+                        {/* Details — blurred in bottom 1/3 for non-Jennies profiles */}
+                        <div className={`min-w-0 flex-1 ${isBlurred ? 'blur-[5px] select-none pointer-events-none opacity-80' : ''}`}>
                           <div className="flex items-center gap-1.5">
                             <h4 className="text-[13.5px] sm:text-[14px] font-bold text-slate-900 dark:text-white truncate">
                               {community.name}
@@ -926,7 +727,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
               )
             ) : (
               connectionsList.map((person, idx) => {
-                const isBlurred = !isOwnProfile && isFreePlan && idx >= connectionsBlurStart;
+                const isBlurred = !isJenniesProfile && idx >= connectionsBlurStart;
                 const isFollowing = followedIds.has(person.id);
                 const isHiddenFromOthers =
                   isOwnProfile &&
@@ -1025,8 +826,8 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                         )}
                       </button>
 
-                      {/* Details: Name, Online Status & Role/Headline ALWAYS visible and crisp */}
-                      <div className="min-w-0 flex-1">
+                      {/* Details — blurred in bottom 1/3 for non-Jennies profiles */}
+                      <div className={`min-w-0 flex-1 ${isBlurred ? 'blur-[5px] select-none pointer-events-none opacity-80' : ''}`}>
                         <div className="flex items-center gap-1.5">
                           <h4 className="text-[13.5px] sm:text-[14px] font-bold text-slate-900 dark:text-white truncate">
                             {person.name}
@@ -1724,9 +1525,8 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
 
             {/* Picker Footer */}
             <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2 shrink-0 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
-              <button
-                type="button"
-                onClick={() => {
+              <TapButton
+                onAction={() => {
                   setPickerNotice(null);
                   if (privacyPickerTab === 'communities') {
                     updatePrivacySettings({
@@ -1745,10 +1545,9 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                 className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
               >
                 Show All
-              </button>
-              <button
-                type="button"
-                onClick={() => {
+              </TapButton>
+              <TapButton
+                onAction={() => {
                   setActiveTab(privacyPickerTab);
                   setPrivacyPickerTab(null);
                 }}
@@ -1756,7 +1555,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Done</span>
-              </button>
+              </TapButton>
             </div>
           </div>
         </div>

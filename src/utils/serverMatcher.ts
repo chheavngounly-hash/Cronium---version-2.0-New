@@ -373,7 +373,7 @@ function buildWeightedSignals(
   });
 }
 
-export function getTopFiveRelevantServers(
+export function getRelevantServersRanked(
   communities: Community[],
   interests?: unknown,
   hobbies?: unknown,
@@ -546,7 +546,30 @@ export function getTopFiveRelevantServers(
     return (b.community.activeMembers || 0) - (a.community.activeMembers || 0);
   });
 
-  return ensureUniqueServers(scored.slice(0, 5).map((s) => s.community));
+  return ensureUniqueServers(scored.map((s) => s.community));
+}
+
+export function getTopFiveRelevantServers(
+  communities: Community[],
+  interests?: unknown,
+  hobbies?: unknown,
+  goals?: unknown,
+  userPlan?: unknown,
+  loopStage?: string,
+  joinedNamesSet?: Set<string>,
+  joinedIdsSet?: Set<string>,
+  limit: number = 5
+): Community[] {
+  return getRelevantServersRanked(
+    communities,
+    interests,
+    hobbies,
+    goals,
+    userPlan,
+    loopStage,
+    joinedNamesSet,
+    joinedIdsSet
+  ).slice(0, Math.max(1, limit));
 }
 
 export function getAllCandidateServers(

@@ -176,7 +176,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = React.memo(({
             title={`View ${post.authorName}'s Profile`}
           />
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap">
               <h3
                 onClick={() =>
                   onOpenProfile?.(
@@ -191,10 +191,13 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = React.memo(({
                 {post.authorName}
               </h3>
 
-              {/* Author tag: "Author (You)" or "+ Follow" */}
+              {/* Author tag: "· Author" or "+ Follow" */}
               {isMyPost ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F5F2FF] text-[#633BF5] dark:bg-[#210F63]/70 dark:text-[#C4ADFF] border border-[#DDD0FF] dark:border-[#4724C7]">
-                  Author (You)
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <span className="text-slate-400 dark:text-slate-500" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>Author</span>
                 </span>
               ) : (
                 <button
@@ -468,7 +471,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = React.memo(({
           </span>
         </div>
 
-        <div className="flex items-center gap-3 text-[11px]">
+        <div className="flex items-center gap-2.5 text-xs">
           <button
             type="button"
             onClick={() => onOpenComments?.(post)}

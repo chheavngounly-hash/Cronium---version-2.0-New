@@ -335,3 +335,7 @@ export function deletePromptHistoryItem(id: string): PromptHistoryItem[] {
 export function clearAllPromptHistory(): void {
   sessionPromptHistory = [];
 }
+
+export function resetPromptHistoryToDefault(): void {
+  sessionPromptHistory = [...DEFAULT_PROMPT_HISTORY];
+}

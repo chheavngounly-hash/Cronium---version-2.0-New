@@ -43,6 +43,7 @@ import { syncService } from './services/sync';
 import { getDeterministicChatTimestamps } from './utils/chatTimestamps';
 import { gamificationService } from './utils/gamificationService';
 import { followService } from './utils/followService';
+import { resetPromptHistoryToDefault } from './data/promptHistoryData';
 
 import { HomeScreen } from './components/HomeScreen';
 import { CommunitiesScreen } from './components/CommunitiesScreen';
@@ -60,11 +61,18 @@ import { NotificationToast } from './components/NotificationToast';
 import { IPhoneStatusBar } from './components/IPhoneStatusBar';
 import { CroniumLogo } from './components/CroniumLogo';
 import { getAllCandidateServers, ensureUniqueServers } from './utils/serverMatcher';
+import { useProfileSync } from './contexts/ProfileSyncContext';
 
 type NavTab = 'home' | 'communities' | 'servers' | 'feed' | 'profile';
 type ViewMode = 'interactive' | 'triple-mockup' | 'prototype-flow';
 
 export function App() {
+  const {
+    profile: syncedProfile,
+    updateProfile: updateSyncedProfile,
+    resetProfileToDefaults,
+    signOutAndReset,
+  } = useProfileSync();
   const [sessionResetKey, setSessionResetKey] = useState<number>(0);
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [visitedTabs, setVisitedTabs] = useState<Set<NavTab>>(() => new Set<NavTab>(['home']));
@@ -178,22 +186,33 @@ export function App() {
       } catch {
         // Ignore malformed URL query strings
       }
-
-      return false; // Always default to signature Light mode across devices
+      return syncedProfile.darkMode;
     }
     return false;
   });
 
+  useEffect(() => {
+    setDarkMode(syncedProfile.darkMode);
+  }, [syncedProfile.darkMode]);
+
   const handleToggleDarkMode = () => {
-    setDarkMode((prev) => !prev);
+    setDarkMode((prev) => {
+      const next = !prev;
+      void updateSyncedProfile({ darkMode: next });
+      return next;
+    });
   };
 
-  const handleSignOut = () => {
+  const resetAppInteractionState = () => {
     try {
+      const PRESERVED_ON_RESET = new Set([
+        'cronium_device_id_v1',
+        'cronium_state_reset_epoch',
+      ]);
       const keysToRemove: string[] = [];
       for (let i = 0; i < window.localStorage.length; i++) {
         const key = window.localStorage.key(i);
-        if (key && key.startsWith('cronium_')) {
+        if (key && key.startsWith('cronium_') && !PRESERVED_ON_RESET.has(key)) {
           keysToRemove.push(key);
         }
       }
@@ -202,7 +221,9 @@ export function App() {
       // ignore restricted storage environments
     }
 
-    // Reset in-memory session stores without triggering a full browser refresh
+    // Reset all in-memory session stores back to default state
+    syncService.resetSessionCaches();
+    resetPromptHistoryToDefault();
     gamificationService.resetToOriginalState();
     followService.reset();
     resetSessionProfileStore();
@@ -244,6 +265,16 @@ export function App() {
     setVisitedTabs(new Set<NavTab>(['home']));
     setActiveTab('home');
     setSessionResetKey((prev) => prev + 1);
+  };
+
+  const handleResetToDefaults = () => {
+    void resetProfileToDefaults();
+    resetAppInteractionState();
+  };
+
+  const handleSignOut = () => {
+    void signOutAndReset();
+    resetAppInteractionState();
   };
 
   const handleShareApp = async () => {
@@ -297,7 +328,7 @@ export function App() {
     hobbies: [],
     goals: [],
   });
-  // User Tier Model: Free tier (default), Cronium Plus, Cronium Pro
+  // User Tier Model: Always starts in default Free tier on app mount/refresh (session-only unlocks)
   const [userPlan, setUserPlan] = useState<UserPlan>('free');
   // Full-screen messages by default on server click, except when opening right after joining
   const [serverInitialCollapsed, setServerInitialCollapsed] = useState<boolean>(true);
@@ -355,13 +386,88 @@ export function App() {
     }
   };
 
+  const scrollAnimRafRef = useRef<number | null>(null);
+  const scrollAnimCleanupRef = useRef<(() => void) | null>(null);
+
+  const cancelActiveScrollAnim = () => {
+    if (scrollAnimRafRef.current !== null) {
+      cancelAnimationFrame(scrollAnimRafRef.current);
+      scrollAnimRafRef.current = null;
+    }
+    if (scrollAnimCleanupRef.current) {
+      scrollAnimCleanupRef.current();
+      scrollAnimCleanupRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      cancelActiveScrollAnim();
+    };
+  }, []);
+
   const scrollTabToTop = (tab: NavTab) => {
     tabScrollPositionsRef.current[tab] = 0;
     const pane = tabPaneRefs.current[tab];
     const scroller = pane?.querySelector<HTMLElement>(`[data-tab-scroller="${tab}"]`);
-    if (scroller) {
-      scroller.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!scroller) return;
+
+    cancelActiveScrollAnim();
+
+    const startTop = scroller.scrollTop;
+    if (startTop <= 1) {
+      scroller.scrollTop = 0;
+      return;
     }
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      scroller.scrollTop = 0;
+      return;
+    }
+
+    // Unified cross-device cubic ease-out scroll (identical smooth movement across Home, Servers & DMs, Feed, and Profile on mobile & desktop)
+    const duration = Math.min(520, Math.max(320, Math.round(280 + Math.sqrt(startTop) * 3.8)));
+    const startTime = performance.now();
+
+    const stopOnUserInput = () => {
+      cancelActiveScrollAnim();
+    };
+    const cleanupListeners = () => {
+      scroller.removeEventListener('wheel', stopOnUserInput);
+      scroller.removeEventListener('touchstart', stopOnUserInput);
+      scroller.removeEventListener('pointerdown', stopOnUserInput);
+    };
+
+    scroller.addEventListener('wheel', stopOnUserInput, { passive: true });
+    scroller.addEventListener('touchstart', stopOnUserInput, { passive: true });
+    scroller.addEventListener('pointerdown', stopOnUserInput, { passive: true });
+    scrollAnimCleanupRef.current = cleanupListeners;
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      scroller.scrollTop = Math.round(startTop * (1 - eased));
+      tabScrollPositionsRef.current[tab] = scroller.scrollTop;
+
+      if (progress < 1) {
+        scrollAnimRafRef.current = requestAnimationFrame(step);
+      } else {
+        scroller.scrollTop = 0;
+        tabScrollPositionsRef.current[tab] = 0;
+        scrollAnimRafRef.current = null;
+        if (scrollAnimCleanupRef.current) {
+          scrollAnimCleanupRef.current();
+          scrollAnimCleanupRef.current = null;
+        }
+      }
+    };
+
+    scrollAnimRafRef.current = requestAnimationFrame(step);
   };
 
   const handleTabScrollCapture = (tab: NavTab, e: React.UIEvent<HTMLDivElement>) => {
@@ -381,7 +487,7 @@ export function App() {
 
   const handleSelectNavTab = (tab: NavTab) => {
     if (tab === activeTab) {
-      // Clicking the active feature icon brings the user back to the top of that feature interface
+      // Clicking the active feature icon brings the user smoothly back to the top of that feature interface
       if (tab === 'servers' && (activeChatId || activeCommunityId)) {
         tabScrollPositionsRef.current.servers = 0;
         setActiveChatId(null);
@@ -393,9 +499,17 @@ export function App() {
       }
 
       if (tab === 'feed') {
-        tabScrollPositionsRef.current.feed = 0;
-        setFeedClickCounter((prev) => prev + 1);
-        scrollTabToTop('feed');
+        const pane = tabPaneRefs.current.feed;
+        const scroller = pane?.querySelector<HTMLElement>('[data-tab-scroller="feed"]');
+        const currentTop = scroller?.scrollTop ?? 0;
+
+        if (currentTop > 24) {
+          // Scroll smoothly from bottom/middle to top with the exact same movement as every other tab
+          scrollTabToTop('feed');
+        } else {
+          // Already at top: fetch a fresh post without disrupting scroll movement
+          setFeedClickCounter((prev) => prev + 1);
+        }
         return;
       }
 
@@ -403,7 +517,8 @@ export function App() {
       return;
     }
 
-    // Navigating to a different feature: save outgoing scroll and preserve target tab's last state & position
+    // Navigating to a different feature: cancel any running scroll anim, save outgoing scroll, preserve target tab's position
+    cancelActiveScrollAnim();
     captureCurrentScrollPosition(activeTab);
     setActiveTab(tab);
   };
@@ -563,8 +678,10 @@ export function App() {
     } else {
       setConnectedUserIds((prev) => [...prev, member.id]);
 
-      // Ensure this member also appears in directChats with verified gender-matched avatar!
-      const resolvedAvatar = resolveGenderMatchedAvatar(member.name, member.avatar);
+      // Preserve the exact portrait the user saw before clicking
+      const resolvedAvatar =
+        (member.avatar && member.avatar.trim()) ||
+        resolveGenderMatchedAvatar(member.name, member.avatar);
       const userObj: User = {
         id: member.id,
         name: member.name,
@@ -603,7 +720,9 @@ export function App() {
         c.user.name.trim().toLowerCase() === normalizedName
     );
 
-    const resolvedUserAvatar = resolveGenderMatchedAvatar(user.name, user.avatar);
+    const resolvedUserAvatar =
+      (user.avatar && user.avatar.trim()) ||
+      resolveGenderMatchedAvatar(user.name, user.avatar);
     const normalizedUser: User = {
       ...user,
       avatar: resolvedUserAvatar,
@@ -626,7 +745,10 @@ export function App() {
           user: {
             ...initialMatch.user,
             ...normalizedUser,
-            avatar: resolveGenderMatchedAvatar(normalizedUser.name, initialMatch.user.avatar),
+            avatar:
+              resolvedUserAvatar ||
+              (initialMatch.user.avatar && initialMatch.user.avatar.trim()) ||
+              resolveGenderMatchedAvatar(normalizedUser.name, initialMatch.user.avatar),
           },
           unreadCount: 0,
         };
@@ -646,7 +768,10 @@ export function App() {
         user: {
           ...targetChat.user,
           ...normalizedUser,
-          avatar: resolveGenderMatchedAvatar(normalizedUser.name, targetChat.user.avatar),
+          avatar:
+            resolvedUserAvatar ||
+            (targetChat.user.avatar && targetChat.user.avatar.trim()) ||
+            resolveGenderMatchedAvatar(normalizedUser.name, targetChat.user.avatar),
         },
         unreadCount: 0,
       };
@@ -981,10 +1106,10 @@ export function App() {
             onUnlockPlan={handleUnlockPlan}
           />
         ) : (
-          /* Live Interactive App View */
-          <div className="flex-1 flex justify-center sm:items-center p-0 sm:py-3 sm:px-4 h-full min-h-0">
-            <div className="w-full max-w-md h-full sm:max-h-[820px] bg-[#F5F8FF] dark:bg-slate-950 sm:rounded-[40px] sm:shadow-2xl sm:border-[8px] sm:border-slate-900 dark:sm:border-slate-800 overflow-hidden flex flex-col relative ring-1 ring-slate-900/5 min-h-0">
-              {/* iPhone 17 Pro Status Bar & Dynamic Island (Transparent overlay on all screens) */}
+          /* Live Interactive App View — iPhone 18 Pro Max 6.9" Display Shell */
+          <div className="flex-1 flex justify-center sm:items-center p-0 sm:py-2.5 sm:px-4 h-full min-h-0">
+            <div className="w-full sm:w-[440px] sm:max-w-[440px] h-full sm:h-[min(calc(100dvh-3.75rem),924px)] sm:max-h-[924px] bg-[#F5F8FF] dark:bg-slate-950 sm:rounded-[52px] sm:shadow-[0_28px_72px_rgba(15,23,42,0.32)] sm:border-[6px] sm:border-[#1A1E26] dark:sm:border-[#2A303C] overflow-hidden flex flex-col relative ring-1 ring-slate-400/25 min-h-0">
+              {/* iPhone 18 Pro Max Status Bar & Compact Dynamic Island (Transparent overlay on all screens) */}
               <IPhoneStatusBar
                 overlay={true}
                 textClassName={
@@ -1177,6 +1302,7 @@ export function App() {
                           darkMode={darkMode}
                           onToggleDarkMode={handleToggleDarkMode}
                           onLockApp={() => setIsLocked(true)}
+                          onResetToDefaults={handleResetToDefaults}
                           onSignOut={handleSignOut}
                           onOpenDeviceSync={() => setShowDeviceSyncModal(true)}
                           isOfflineMode={isOfflineMode}

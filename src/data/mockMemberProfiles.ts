@@ -15,8 +15,11 @@ import {
   portraitZoeKim,
   portraitAmaraOkafor,
   portraitTariqAlmansoor,
+  EXTRA_FEMALE_PORTRAITS,
+  EXTRA_MALE_PORTRAITS,
   resolveGenderMatchedAvatar,
 } from './mockData';
+import { findRosterMemberByName } from './uniqueServerRoster';
 import profileCoverSkyscrapers from '../assets/images/profile_cover_skyscrapers_1795793589966.jpg';
 
 export interface MemberProfileDetail {
@@ -56,6 +59,8 @@ export interface MemberProfileDetail {
   recentTopics: string[];
   linkedinUrl?: string;
   githubUrl?: string;
+  status?: 'online' | 'away' | 'offline';
+  statusLabel?: string;
 }
 
 export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
@@ -89,36 +94,36 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     achievements: [
       {
         icon: '🏆',
-        title: 'Systems Architect of the Year',
-        org: 'Autonomous Mesh Computing Initiative & IEEE',
+        title: 'ACM SIGCOMM Best Systems Paper Award',
+        org: 'ACM SIGCOMM · Zero-Knowledge Mesh Protocol',
         year: '2025',
+        description: 'Honored for designing Cronium’s formally verified zero-knowledge state sync protocol with sub-40ms end-to-end mesh convergence.',
       },
       {
-        icon: '📜',
-        title: '12 Published International Patents',
-        org: 'USPTO & WIPO International Registries',
-        year: '2021 – 2025',
-      },
-      {
-        icon: '🚀',
-        title: '10M+ Daily Active Users Milestone',
-        org: 'Cronium Infrastructure Core',
-        year: '2025',
-      },
-      {
-        icon: '🎓',
-        title: 'NeurIPS Best Paper Contributor',
-        org: 'Neural Information Processing Systems',
+        icon: '🌟',
+        title: 'MIT Technology Review Innovators Under 35',
+        org: 'MIT Technology Review · AI & Privacy Systems',
         year: '2024',
+        description: 'Selected among 35 global pioneers advancing sovereign encrypted messaging and decentralized human-computer collaboration.',
       },
       {
-        icon: '🌐',
-        title: 'Open Source Ecosystem Champion',
-        org: 'Open Cryptography & WebAssembly Foundations',
-        year: '2023 – 2025',
+        icon: '🌿',
+        title: 'Automated Balcony Herb Waterer',
+        org: 'Weekend Hardware Build',
+        year: '2023',
+        description: 'Wired a $12 soil moisture sensor and a tiny aquarium pump to a Raspberry Pi so basil and mint stayed alive through a two-week summer trip.',
+      },
+      {
+        icon: '☕',
+        title: 'Neighborhood Café Outlet Map',
+        org: 'Personal Side Experiment',
+        year: '2022',
+        description: 'Built a lightweight weekend map comparing 28 local coffee shops by power outlet count, Wi-Fi stability, and quiet reading corners for friends.',
       },
     ],
     recentTopics: ['Hackathons', 'Startups', 'ZeroKnowledge', 'AutonomousAgents'],
+    status: 'online',
+    statusLabel: 'Online',
   },
 
   user_classie: {
@@ -130,7 +135,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'Community Host & Fellow',
     title: 'AI Product Lead • Workplace Culture & Wellness Advocate',
     bio: 'Leading decentralized product teams with deep empathy. Championing outdoor syncs, cognitive wellness, and ethical AI development.',
-    organization: 'World Changers Mindset • Tech Wellness Initiative',
+    organization: 'World Changers Studio • UC Santa Barbara Alum',
     email: 'classie.willey@worldchangers.ai',
     safetyNumber: '7192-3341-9012-4412',
     hardwareStatus: 'Verified Enclave • Hardware Key Paired',
@@ -150,31 +155,30 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     },
     achievements: [
       {
-        icon: '🌿',
-        title: 'Workplace Wellness Champion Award',
-        org: 'Remote Work Excellence Alliance',
+        icon: '🏆',
+        title: 'Fast Company Most Innovative Product Leader',
+        org: 'Fast Company · Ethical AI & Remote Teams',
         year: '2025',
+        description: 'Recognized for pioneering asynchronous wellness-first product workflows adopted across 40+ distributed engineering studios.',
       },
       {
-        icon: '💡',
-        title: 'Top 50 Product Leaders in AI',
-        org: 'Product Faculty & IEEE',
+        icon: '🎖️',
+        title: 'Forbes 30 Under 30 — Enterprise Technology',
+        org: 'Forbes · World Changers Studio',
         year: '2024',
+        description: 'Honored for scaling human-centered AI collaboration tools reaching over 1.2M weekly active builders worldwide.',
       },
       {
-        icon: '🧘',
-        title: 'Mindful Distributed Leadership Fellow',
-        org: 'Cognitive Wellness Institute',
+        icon: '🪴',
+        title: 'Sunbeam Desk Stretch Chime',
+        org: 'Saturday Micro-Build',
         year: '2023',
-      },
-      {
-        icon: '🤝',
-        title: 'Global Remote Culture Architect Award',
-        org: 'Future of Work Alliance',
-        year: '2022',
+        description: 'Built a light-sensor desk pebble that plays a soft kalimba chord whenever afternoon sunlight hits my window so I remember to step outside.',
       },
     ],
     recentTopics: ['Workplace', 'RemoteWork', 'Hiking', 'SlowLiving'],
+    status: 'online',
+    statusLabel: 'In Deep Work',
   },
 
   user_george: {
@@ -186,7 +190,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'Senior Fellow',
     title: 'Senior Infrastructure Engineer @ TensorCloud • Alpine Trekker',
     bio: 'Building ultra-resilient distributed storage clusters by day; summiting high Sierra passes and tracking meteor showers by night.',
-    organization: 'TensorCloud Infrastructure • Global Trailblazers Host',
+    organization: 'TensorCloud Infrastructure • University of Colorado Boulder Alum',
     email: 'george.allan@tensorcloud.io',
     safetyNumber: '5512-8901-2344-1290',
     hardwareStatus: 'Vault Active • FIDO2 Biometric Key',
@@ -206,25 +210,23 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     },
     achievements: [
       {
-        icon: '⛰️',
-        title: 'Pacific Crest Trail Thru-Hike Finisher',
-        org: 'PCT Association',
-        year: '2023',
-      },
-      {
-        icon: '⚡',
-        title: 'Zero-Downtime Cluster Migration Award',
-        org: 'Cloud Native Computing Foundation',
-        year: '2024',
-      },
-      {
-        icon: '🌌',
-        title: 'Alpine Astronomy Observation Grant',
-        org: 'High-Altitude Stargazing Guild',
+        icon: '🏆',
+        title: 'USENIX OSDI Best Distributed Storage Paper',
+        org: 'USENIX OSDI · TensorCloud Infrastructure',
         year: '2025',
+        description: 'Awarded top systems distinction for geo-replicated NVMe erasure coding that slashed cross-region tail latency by 61%.',
+      },
+      {
+        icon: '⛰️',
+        title: 'Pocket Barometer Camp Stove Timer',
+        org: 'Trail Tinker Build',
+        year: '2024',
+        description: 'Flashed an ESP32 with an altitude pressure sensor that adjusts pasta boiling timers automatically whenever I camp above 9,000 feet.',
       },
     ],
     recentTopics: ['Hiking', 'Outdoors', 'Infra', 'Stargazing'],
+    status: 'away',
+    statusLabel: 'On Trail',
   },
 
   user_liam: {
@@ -236,7 +238,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'Core Contributor',
     title: 'Lead Engine Architect • Low-Latency Systems & Specialty Coffee',
     bio: 'Obsessed with mechanical keyboard ergonomics, cache line alignment, and roasting natural processed Ethiopian coffees.',
-    organization: 'Low-Latency Engine Labs • Ergonomics Guild',
+    organization: 'Low-Latency Engine Labs • University of Waterloo Alum',
     email: 'liam.chen@enginelabs.dev',
     safetyNumber: '9921-4412-8871-3310',
     hardwareStatus: 'Hardware Enclave • Secure Element Active',
@@ -256,25 +258,37 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     },
     achievements: [
       {
-        icon: '⌨️',
-        title: 'Ergonomic Open-Hardware Innovation Prize',
-        org: 'Mechanical Input Guild',
+        icon: '🏆',
+        title: 'RustConf Systems Performance Grand Prize',
+        org: 'RustConf · Low-Latency Engine Labs',
         year: '2025',
+        description: 'Won top keynote recognition for a lock-free io_uring packet dispatcher sustaining 4.8M messages per second per core.',
       },
       {
-        icon: '🏎️',
-        title: 'Sub-Microsecond Message Broker Author',
-        org: 'High-Frequency OSS Foundation',
+        icon: '⭐',
+        title: 'GitHub Open Source Maintainer Award',
+        org: 'GitHub Stars · Zero-Copy Networking',
         year: '2024',
+        description: 'Recognized for authoring and maintaining a widely adopted Rust ring-buffer crate with 19,000+ stars and 400 production adopters.',
+      },
+      {
+        icon: '⌨️',
+        title: 'Split Chorded Macro Pad in Walnut',
+        org: 'Garage CNC Weekend',
+        year: '2023',
+        description: 'Hand-wired 18 tactile switches into a scrap walnut block with custom QMK combos that launch terminal layouts and dim my desk lamp.',
       },
       {
         icon: '☕',
-        title: 'Micro-Roast Coffee Extraction Science Award',
-        org: 'Specialty Coffee Masters',
-        year: '2023',
+        title: 'Acoustic Espresso First-Crack Detector',
+        org: 'Roasting Bench Experiment',
+        year: '2022',
+        description: 'Trained a tiny mic script on 40 home-roast recordings so a buzzer alerts me the exact second Ethiopian beans hit first crack.',
       },
     ],
     recentTopics: ['Ergonomics', 'DeskSetup', 'Systems', 'Coffee'],
+    status: 'online',
+    statusLabel: 'Roasting & Coding',
   },
 
   user_elena: {
@@ -286,7 +300,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'Research Scientist',
     title: 'Neuromorphic Hardware Researcher • Baker & Urban Gardener',
     bio: 'Designing bio-inspired silicon architectures for brain-computer interfaces. Believer in wild fermentation sourdough and slow living.',
-    organization: 'Quantum Neuromorphic Lab • ETH Zurich Alum',
+    organization: 'Quantum Neuromorphic Lab • ETH Zürich Alum',
     email: 'elena.rostova@cronium.network',
     safetyNumber: '3129-8472-1092-7714',
     hardwareStatus: 'Vault Active • Quantum-Resistant Handshake',
@@ -306,31 +320,30 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     },
     achievements: [
       {
-        icon: '🔬',
-        title: 'European Young Scientist Award in Microelectronics',
-        org: 'European Research Council',
+        icon: '🏅',
+        title: 'IEEE ISSCC Best Neuromorphic Silicon Paper',
+        org: 'IEEE Solid-State Circuits · Quantum Neuromorphic Lab',
+        year: '2025',
+        description: 'Awarded Best Paper for an ultra-low-power 5nm spiking neural core achieving 18x energy efficiency on real-time neural decoding.',
+      },
+      {
+        icon: '🎓',
+        title: 'European Research Council Starting Grant Fellow',
+        org: 'ERC · ETH Zürich Alumni',
         year: '2024',
+        description: 'Awarded a competitive €1.5M European fellowship to build closed-loop bio-inspired silicon interfaces for prosthetic control.',
       },
       {
         icon: '🍞',
-        title: 'Artisan Culinary Fermentation Contributor',
-        org: 'Gastronomy Science Circle',
-        year: '2025',
-      },
-      {
-        icon: '🧬',
-        title: 'Synaptic Memristor Circuit Patent',
-        org: 'Swiss Federal Patent Office & WIPO',
+        title: 'Warming Drawer Proofing PID Box',
+        org: 'Kitchen Electronics Build',
         year: '2023',
-      },
-      {
-        icon: '🏔️',
-        title: 'Alpine Botany Preservation Fellowship',
-        org: 'Swiss Alpine Ecology League',
-        year: '2022',
+        description: 'Turned a secondhand picnic cooler and a seedling heat mat into a steady 26°C proofing chamber for winter rye loaves.',
       },
     ],
     recentTopics: ['Sourdough', 'Neuromorphic', 'SlowLiving', 'Quantum'],
+    status: 'away',
+    statusLabel: 'In Lab',
   },
 
   user_alexander: {
@@ -342,7 +355,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'Staff Research Fellow',
     title: 'Staff Research Fellow @ Stanford AI & Robotics Lab',
     bio: 'Mentoring the next generation of hardware robotics builders. Exploring human-robot collaboration and multi-modal edge sensor belts.',
-    organization: 'Stanford Robotics Lab • Silicon Valley Mentorship Hub',
+    organization: 'Palo Alto Robotics Collective • Georgia Tech Alum',
     email: 'alexander.patrick@stanford-robotics.org',
     safetyNumber: '4481-2290-7711-3829',
     hardwareStatus: 'Verified Enclave • Hardware Key Paired',
@@ -362,19 +375,23 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     },
     achievements: [
       {
-        icon: '🤖',
-        title: 'Robotics Mentorship Excellence Citation',
+        icon: '🏆',
+        title: 'IEEE ICRA Best Manipulation Paper Finalist',
         org: 'IEEE Robotics & Automation Society',
         year: '2025',
+        description: 'Shortlisted among 3,600 submissions for multi-modal tactile edge sensor belts enabling delicate human-robot handoffs.',
       },
       {
-        icon: '🎓',
-        title: 'Best Doctoral Dissertation in Autonomous Systems',
-        org: 'Stanford University School of Engineering',
-        year: '2023',
+        icon: '🤖',
+        title: 'Cardboard Line-Following Desk Rover',
+        org: 'Saturday Workshop Build',
+        year: '2024',
+        description: 'Assembled a tiny two-servo cardboard robot with infrared tape sensors to carry sticky notes between desks during study sessions.',
       },
     ],
     recentTopics: ['Robotics', 'Mentorship', 'Hackathons', 'Education'],
+    status: 'online',
+    statusLabel: 'Mentoring',
   },
 
   user_marcus: {
@@ -386,7 +403,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'Distinguished Fellow',
     title: 'Distributed Systems Fellow • Compiler Architect',
     bio: 'Pioneering asynchronous zero-copy network compilers and formal protocol verification for decentralized mesh networks.',
-    organization: 'Decentralized Protocol Core • MIT CSAIL Alum',
+    organization: 'Decentralized Protocol Core • University of Michigan Alum',
     email: 'marcus.vance@mit-csail.org',
     safetyNumber: '8839-1029-4481-9920',
     hardwareStatus: 'Vault Active • 256-bit AES Hardware Key',
@@ -406,31 +423,37 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     },
     achievements: [
       {
-        icon: '📜',
-        title: 'ACM SIGPLAN Most Influential Paper Award',
-        org: 'ACM SIGPLAN Committee',
+        icon: '🏆',
+        title: 'ACM PODC Best Distributed Protocol Paper',
+        org: 'ACM Symposium on Principles of Distributed Computing',
+        year: '2025',
+        description: 'Recognized for a machine-checked Byzantine consensus proof guaranteeing safety under asynchronous network partitions.',
+      },
+      {
+        icon: '🏅',
+        title: 'ACM SIGPLAN Distinguished Compiler Artifact',
+        org: 'ACM SIGPLAN PLDI · Decentralized Protocol Core',
         year: '2024',
+        description: 'Honored for an open-source zero-copy protocol compiler verified end-to-end in Coq and deployed across 300+ edge nodes.',
       },
       {
-        icon: '⚡',
-        title: 'High-Performance Computing Pioneer Medal',
-        org: 'International Supercomputing Conference',
+        icon: '🕰️',
+        title: 'Flip-Dot Subway Departure Board',
+        org: 'Weekend Salvage Project',
         year: '2023',
+        description: 'Rescued a dusty electromagnetic flip-dot display from a flea market and wired it to click softly every time the next train is 4 minutes away.',
       },
       {
-        icon: '🛡️',
-        title: 'Zero-Copy Asynchronous Rust Kernel Architecture',
-        org: 'Open Systems Systems Research Group',
+        icon: '📻',
+        title: 'Lo-Fi Shortwave Numbers Station Archiver',
+        org: 'Late-Night Radio Hack',
         year: '2022',
-      },
-      {
-        icon: '🌐',
-        title: 'OSDI Best Protocol Implementation Award',
-        org: 'USENIX Association',
-        year: '2021',
+        description: 'Wrote a Python scheduler for a USB dongle that records bizarre midnight shortwave broadcasts and renders waterfall spectrograms automatically.',
       },
     ],
     recentTopics: ['DistributedSystems', 'Compilers', 'Protocols', 'Security'],
+    status: 'offline',
+    statusLabel: 'Active 18m ago',
   },
 
   user_priya: {
@@ -442,7 +465,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'CleanTech Fellow',
     title: 'CleanTech Microgrid Specialist • Energy Systems Researcher',
     bio: 'Designing decentralized autonomous solar-battery microgrids for resilient community power. Enthusiast of community urban gardens.',
-    organization: 'Global CleanTech Microgrid Alliance',
+    organization: 'SunGrid Micro-Energy Collective • IIT Bombay Alum',
     email: 'priya.patel@cleantech-grid.org',
     safetyNumber: '1192-4820-9938-2211',
     hardwareStatus: 'Vault Active • Secure Element Paired',
@@ -462,43 +485,44 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     },
     achievements: [
       {
-        icon: '🌱',
-        title: 'Clean Energy Innovation Grant Laureate',
-        org: 'Global Renewable Energy Trust',
+        icon: '🏆',
+        title: 'IEEE PES Clean Grid Innovation Award',
+        org: 'IEEE Power & Energy Society',
         year: '2025',
+        description: 'Honored for autonomous peer-to-peer solar microgrid balancing deployed across 14 rural clinics with 99.94% uptime.',
       },
       {
-        icon: '🔋',
-        title: 'Autonomous Microgrid Patent Portfolio',
-        org: 'USPTO Patent Registry',
+        icon: '🌍',
+        title: 'UN Climate Solutions Young Laureate',
+        org: 'United Nations Environment Programme',
         year: '2024',
+        description: 'Selected among global clean-energy leaders for open-source battery dispatch controllers reducing community diesel reliance by 78%.',
+      },
+      {
+        icon: '⚡',
+        title: 'Global CleanTech 100 Microgrid Pioneer',
+        org: 'Cleantech Group · SunGrid Collective',
+        year: '2023',
+        description: 'Featured on the annual CleanTech 100 list for resilient modular storage architectures engineered for coastal storm corridors.',
       },
       {
         icon: '☀️',
-        title: 'IEEE Power & Energy Young Professional Award',
-        org: 'IEEE Power & Energy Society',
-        year: '2023',
-      },
-      {
-        icon: '🏙️',
-        title: 'Community Solar Resilience Fellowship',
-        org: 'Urban Sustainability Foundation',
+        title: 'Solar-Powered Balcony Birdbath Bubbler',
+        org: 'Weekend Patio Build',
         year: '2022',
+        description: 'Paired a salvaged 5W solar cell with a tiny brushless pump and copper fountain tube so finches get fresh circulating water every sunny afternoon.',
       },
       {
-        icon: '🔌',
-        title: 'Solar-Battery Mesh Inverter Design Prize',
-        org: 'Clean Energy Breakthrough Summit',
+        icon: '🍅',
+        title: 'Compost Bin Core Heat Monitor',
+        org: 'Community Garden Tinker',
         year: '2021',
-      },
-      {
-        icon: '🌿',
-        title: 'Ecological Decentralization Research Fellowship',
-        org: 'Global Environmental Institute',
-        year: '2020',
+        description: 'Dropped a waterproof thermal probe into our shared neighborhood compost tumbler that texts our group chat when the pile needs turning.',
       },
     ],
     recentTopics: ['CleanTech', 'Energy', 'Community', 'Sustainability'],
+    status: 'online',
+    statusLabel: 'Building',
   },
 
   user_hiroshi: {
@@ -510,7 +534,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'Principal Fellow',
     title: 'Principal Quantum Physicist & JAXA Fellow',
     bio: 'Investigating topological superconducting qubits and cosmic ray noise suppression in deep cryogenic environments.',
-    organization: 'JAXA Quantum Aeronautics Lab • Tokyo Tech',
+    organization: 'JAXA Quantum Aeronautics Lab • Kyoto University Alum',
     email: 'hiroshi.tanaka@jaxa.quantum.jp',
     safetyNumber: '7721-9940-1123-5582',
     hardwareStatus: 'Vault Active • Quantum-Resistant Lattice Key',
@@ -530,55 +554,30 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     },
     achievements: [
       {
-        icon: '⚛️',
-        title: 'Japanese Physical Society Lifetime Fellow',
-        org: 'Physical Society of Japan',
-        year: '2024',
-      },
-      {
-        icon: '🛰️',
-        title: 'Space Cryogenics Payload Mission Lead',
-        org: 'JAXA Aeronautics',
-        year: '2023',
-      },
-      {
-        icon: '🧊',
-        title: 'Topological Qubit Coherence Benchmark Record',
-        org: 'International Quantum Horizons',
+        icon: '🏅',
+        title: 'Nishina Memorial Prize in Quantum Physics',
+        org: 'Nishina Memorial Foundation · Tokyo',
         year: '2025',
+        description: 'Awarded Japan’s premier physics prize for suppressing cosmic-ray quasiparticle bursts in topological superconducting qubits.',
       },
       {
-        icon: '📡',
-        title: 'Cryogenic Sub-Kelvin Low-Noise Amplifier Patent',
-        org: 'Japan Patent Office (JPO)',
-        year: '2022',
-      },
-      {
-        icon: '🌌',
-        title: 'Cosmic Ray Decoherence Suppression Award',
-        org: 'Astrophysical Quantum Consortium',
-        year: '2021',
-      },
-      {
-        icon: '🏆',
-        title: 'IEEE Quantum Computing Pioneer Award',
-        org: 'IEEE Quantum Council',
+        icon: '🚀',
+        title: 'JAXA Distinguished Aeronautics Research Medal',
+        org: 'Japan Aerospace Exploration Agency',
         year: '2024',
+        description: 'Honored for leading deep-cryogenic radiation shielding experiments flown aboard orbital quantum-sensing payloads.',
       },
       {
-        icon: '📜',
-        title: '42 Published Superconducting Qubit Patents',
-        org: 'USPTO & WIPO International Registries',
-        year: '2018 – 2025',
-      },
-      {
-        icon: '🎓',
-        title: '150+ Peer-Reviewed Quantum Physics Publications',
-        org: 'Physical Review Letters & Nature Physics',
-        year: '2015 – 2025',
+        icon: '🔭',
+        title: '3D-Printed Barn-Door Star Tracker',
+        org: 'Weekend Optics Tinker',
+        year: '2023',
+        description: 'Built a pocket hinged camera mount driven by a tiny stepper motor to take sharp 90-second Milky Way photos from a rooftop tripod.',
       },
     ],
     recentTopics: ['Quantum', 'Physics', 'Space', 'Superconducting'],
+    status: 'away',
+    statusLabel: 'Focus Mode',
   },
 
   user_anna: {
@@ -590,7 +589,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'Wafer Systems Lead',
     title: 'Lead Architect @ Cerebras Systems • Wafer-Scale AI',
     bio: 'Specializing in Agent Orchestration, Diffusion Models & Edge Inference Optimization. Active contributor in Cronium communities.',
-    organization: 'Cerebras Systems Architecture Core • MIT CSAIL Alum',
+    organization: 'Cerebras Systems Architecture Core • Cornell University Alum',
     email: 'anna.san@cerebras.systems',
     safetyNumber: '3321-9984-7712-4401',
     hardwareStatus: 'Vault Active • FIDO2 Hardware Key',
@@ -610,49 +609,37 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     },
     achievements: [
       {
-        icon: '💻',
-        title: 'Silicon Architecture of the Decade Citation',
-        org: 'IEEE Micro Top Picks',
-        year: '2024',
-      },
-      {
-        icon: '🚀',
-        title: '400,000-Core Wafer Orchestration Architect',
-        org: 'Supercomputing AI Hardware Forum',
-        year: '2025',
-      },
-      {
-        icon: '❄️',
-        title: 'Monolithic Die Microfluidic Cooling Patent',
-        org: 'USPTO Silicon Systems Registry',
-        year: '2023',
-      },
-      {
-        icon: '⚡',
-        title: 'Distributed Diffusion Inference Engine Author',
-        org: 'High Performance AI Forum',
-        year: '2025',
-      },
-      {
-        icon: '🎓',
-        title: 'Stanford HPC Distinguished Engineering Alum',
-        org: 'Stanford University School of Engineering',
-        year: '2022',
-      },
-      {
-        icon: '🌐',
-        title: 'Open Wafer Cluster Telemetry Spec Author',
-        org: 'Open AI Hardware Consortium',
-        year: '2024',
-      },
-      {
         icon: '🏆',
-        title: 'Wafer-Scale ML Systems Founder Award',
-        org: 'ML Architecture Global Alliance',
+        title: 'ACM Gordon Bell Prize Finalist',
+        org: 'SC Supercomputing · Cerebras Systems',
         year: '2025',
+        description: 'Recognized for scaling multi-modal diffusion training across wafer-scale silicon fabrics with near-linear interconnect efficiency.',
+      },
+      {
+        icon: '🎖️',
+        title: 'NeurIPS Oral Presentation — Wafer-Scale Inference',
+        org: 'NeurIPS · Machine Learning Systems',
+        year: '2024',
+        description: 'Selected in the top 1% of submissions for deterministic sub-millisecond speculative decoding on wafer-scale SRAM.',
+      },
+      {
+        icon: '🎨',
+        title: 'Pen-Plotter Postcard Generator',
+        org: 'Weekend Generative Art Build',
+        year: '2023',
+        description: 'Wrote a tiny browser sketcher that turns GPS traces from my weekend hikes into single-line ink postcards drawn by a desktop plotter.',
+      },
+      {
+        icon: '💡',
+        title: 'Sunset Color-Matched Desk Bias Lamp',
+        org: 'Sunday LED Strip Hack',
+        year: '2022',
+        description: 'Scraped live local horizon webcam colors every 5 minutes to shift my monitor backlight smoothly from crisp noon sky to twilight amber.',
       },
     ],
     recentTopics: ['Hardware', 'AIChips', 'WaferScale', 'Compute'],
+    status: 'online',
+    statusLabel: 'Online',
   },
 
   user_kenji: {
@@ -664,7 +651,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'Propulsion Fellow',
     title: 'Aerospace Propulsion & Spacecraft Guidance Specialist',
     bio: 'Designing next-generation Xenon Hall-effect plasma thrusters and autonomous deep-space guidance algorithms.',
-    organization: 'Spacecraft Dynamics & Deep Space Navigation Core',
+    organization: 'Orbital Dynamics Studio • Purdue Aeronautics Alum',
     email: 'kenji.takahashi@deepspace.aero',
     safetyNumber: '9912-3012-7721-4450',
     hardwareStatus: 'Vault Active • FIDO2 Biometric Key',
@@ -685,36 +672,29 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     achievements: [
       {
         icon: '🚀',
-        title: '500-Hour Xenon Thruster Benchmark Milestone',
-        org: 'Electric Propulsion Laboratory',
+        title: 'AIAA Wyld Propulsion Award Nominee',
+        org: 'American Institute of Aeronautics & Astronautics',
         year: '2025',
+        description: 'Nominated for extending Xenon Hall-effect thruster channel lifetimes beyond 18,000 firing hours via magnetic shielding.',
+      },
+      {
+        icon: '🏆',
+        title: 'International Electric Propulsion Best Paper',
+        org: 'IEPC · Orbital Dynamics Studio',
+        year: '2024',
+        description: 'Awarded top conference paper for autonomous low-thrust cis-lunar transfer guidance validated in hardware-in-the-loop trials.',
       },
       {
         icon: '🛰️',
-        title: 'NASA Deep Space Navigation Challenge Winner',
-        org: 'NASA Aeronautics Division',
-        year: '2024',
-      },
-      {
-        icon: '📜',
-        title: '14 Spacecraft Propulsion Patents',
-        org: 'USPTO Space Tech Registry',
-        year: '2021 – 2025',
-      },
-      {
-        icon: '🌌',
-        title: 'AIAA Space Exploration Best Paper Award',
-        org: 'American Institute of Aeronautics & Astronautics',
+        title: 'ISS Overhead Brass Desk Pointer',
+        org: 'Weekend Servo Sculpture',
         year: '2023',
-      },
-      {
-        icon: '⚡',
-        title: 'Sub-Microsecond Hall Thruster Ionization Patent',
-        org: 'WIPO International Registry',
-        year: '2022',
+        description: 'Mounted a tiny brass arrow on two micro-servos that quietly swivels toward the sky whenever the International Space Station flies overhead.',
       },
     ],
     recentTopics: ['Aerospace', 'Propulsion', 'PlasmaPhysics', 'DeepSpace'],
+    status: 'away',
+    statusLabel: 'Away',
   },
 
   user_camille: {
@@ -726,7 +706,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'Acoustics Fellow',
     title: 'Spatial Audio DSP & Procedural Acoustics Researcher',
     bio: 'Pioneering binaural HRTF real-time synthesis and ultra-low-latency spatial acoustic rendering engines.',
-    organization: 'Paris Audio Labs • IRCAM Alum',
+    organization: 'Paris Audio Labs • IRCAM Paris Alum',
     email: 'camille.laurent@audiolabs.fr',
     safetyNumber: '4812-9901-2244-8831',
     hardwareStatus: 'Hardware Enclave • Secure Element Active',
@@ -746,31 +726,23 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     },
     achievements: [
       {
-        icon: '🎧',
-        title: 'Binaural HRTF Real-Time Synthesis Patent',
-        org: 'European Patent Office',
+        icon: '🏆',
+        title: 'Audio Engineering Society Fellowship Award',
+        org: 'AES Europe · Paris Audio Labs',
         year: '2025',
+        description: 'Inducted as an AES Fellow for advancing sub-2ms personalized binaural HRTF rendering used in European concert halls.',
       },
       {
-        icon: '🎹',
-        title: 'AES International Convention Keynote Citation',
-        org: 'Audio Engineering Society',
+        icon: '🎧',
+        title: 'Subway Echo Impulse Response Pack',
+        org: 'Weekend Field Recording',
         year: '2024',
-      },
-      {
-        icon: '🔊',
-        title: 'Dolby Atmos Certified Spatial Designer',
-        org: 'Spatial Audio Institute',
-        year: '2023',
-      },
-      {
-        icon: '🎼',
-        title: 'Open Sound DSP Engine Principal Contributor',
-        org: 'Open Audio Standards Guild',
-        year: '2022',
+        description: 'Captured subtle balloon-pop reverb tails inside six quiet Paris metro passages at dawn so indie musicians can mix inside historic tiles.',
       },
     ],
     recentTopics: ['SpatialAudio', 'DSP', 'Acoustics', 'SoundDesign'],
+    status: 'online',
+    statusLabel: 'In Studio',
   },
 
   user_zoe: {
@@ -782,7 +754,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'Interaction Fellow',
     title: 'Design Systems Architect & Human-Computer Interface Lead',
     bio: 'Crafting fluid zero-latency micro-interactions and tactile visual feedback systems for collaborative spatial canvases.',
-    organization: 'Interaction Science Institute • Seoul National Alum',
+    organization: 'Interaction Science Institute • Seoul National University Alum',
     email: 'zoe.kim@interaction.design',
     safetyNumber: '6612-4412-8819-0012',
     hardwareStatus: 'Hardware Enclave • Secure Element Active',
@@ -802,37 +774,37 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     },
     achievements: [
       {
-        icon: '🎨',
-        title: 'International Interaction Design Excellence Award',
-        org: 'Global Design Guild',
+        icon: '🏆',
+        title: 'Red Dot Best of the Best — Spatial UI',
+        org: 'Red Dot Design Award · Interaction Science Institute',
         year: '2025',
+        description: 'Awarded top international design honor for a multi-user spatial canvas system featuring physically grounded tactile gestures.',
+      },
+      {
+        icon: '🎖️',
+        title: 'ACM CHI Honorable Mention — Tactile Canvases',
+        org: 'ACM SIGCHI · Human-Computer Interaction',
+        year: '2024',
+        description: 'Recognized among the top 5% of CHI papers for quantifying micro-interaction latency thresholds in collaborative creative tools.',
+      },
+      {
+        icon: '🎨',
+        title: 'Neighborhood Neon Sign Color Swatcher',
+        org: 'Weekend Photo Walk App',
+        year: '2023',
+        description: 'Built a tiny camera web tool that samples vintage storefront signs around Seoul and turns them into accessible CSS color palettes.',
       },
       {
         icon: '✨',
-        title: 'Micro-Interaction Tactile Feedback Patent',
-        org: 'USPTO Interactive Tech',
-        year: '2024',
-      },
-      {
-        icon: '📐',
-        title: 'Collaborative Real-Time Canvas Architecture Spec',
-        org: 'Web Standards Interactive Group',
-        year: '2023',
-      },
-      {
-        icon: '🏆',
-        title: 'Apple Design Award Honorable Mention',
-        org: 'Global Developer Forum',
+        title: 'Spring-Physics Browser Sticky Notes',
+        org: 'Sunday Micro-Interaction Toy',
         year: '2022',
-      },
-      {
-        icon: '📱',
-        title: 'Adaptive Typographic Hierarchy Specification',
-        org: 'Digital Typography Alliance',
-        year: '2021',
+        description: 'Coded tactile desktop notes that wobble like real paper when flicked and fold gently into the screen corner when you finish a task.',
       },
     ],
     recentTopics: ['DesignSystems', 'Typography', 'UIUX', 'HCI'],
+    status: 'online',
+    statusLabel: 'Sketching',
   },
 
   user_amara: {
@@ -844,7 +816,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'BioSystems Lead',
     title: 'Bio-Computing Systems Researcher & Computational Geneticist',
     bio: 'Merging synthetic biology with distributed edge computing architectures to accelerate personalized genomic medicine.',
-    organization: 'Pan-African Genomics Consortium • Oxford Alum',
+    organization: 'Pan-African Genomics Consortium • University of Oxford Alum',
     email: 'amara.okafor@genomics.org',
     safetyNumber: '7821-3312-9981-4412',
     hardwareStatus: 'Vault Active • Hardware Key Paired',
@@ -865,36 +837,29 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     achievements: [
       {
         icon: '🧬',
-        title: 'CRISPR Sequence Real-Time Search Accelerator',
-        org: 'International Genomics Society',
+        title: 'Nature Biotechnology Rising Star Honoree',
+        org: 'Nature Portfolio · Pan-African Genomics Consortium',
         year: '2025',
+        description: 'Highlighted globally for federated edge-sequencing pipelines enabling rapid rare-variant diagnostics in regional clinics.',
       },
       {
-        icon: '🧪',
-        title: 'Synthetic DNA Storage Compression Patent',
-        org: 'WIPO International Registry',
+        icon: '🏅',
+        title: 'Wellcome Trust Early-Career Genomics Award',
+        org: 'Wellcome Trust · Oxford Alumni',
         year: '2024',
+        description: 'Awarded research funding to expand open-access African reference pangenomes for precision pharmacogenomics.',
       },
       {
-        icon: '🌍',
-        title: 'African Biomedical Innovation Laureate',
-        org: 'Pan-African Health Alliance',
+        icon: '🔬',
+        title: 'Smartphone-Lens Pond Water Microscope',
+        org: 'Weekend Optics DIY',
         year: '2023',
-      },
-      {
-        icon: '🎓',
-        title: 'Nature Genetics Featured Contributor',
-        org: 'Nature Publishing Group',
-        year: '2024',
-      },
-      {
-        icon: '💡',
-        title: 'Bio-Distributed Compute Open Spec Author',
-        org: 'Open Genomics Foundation',
-        year: '2022',
+        description: 'Popped a $4 laser-pointer glass bead into a hairclip frame over my phone camera to film backyard tardigrades with my niece.',
       },
     ],
     recentTopics: ['Genomics', 'BioTech', 'ComputationalBiology', 'Medicine'],
+    status: 'offline',
+    statusLabel: 'Active 24m ago',
   },
 
   user_tariq: {
@@ -906,7 +871,7 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     badge: 'Smart Infrastructure Fellow',
     title: 'Smart Urban Grids & Autonomous Mobility Architect',
     bio: 'Architecting zero-emission autonomous transit grids and sensor-mesh networks for next-generation sovereign smart cities.',
-    organization: 'Future Cities & Autonomous Transit Core',
+    organization: 'Future Cities Transit Lab • TU Delft Alum',
     email: 'tariq.almansoor@futurecities.ae',
     safetyNumber: '5512-9901-2244-1102',
     hardwareStatus: 'Vault Active • FIDO2 Hardware Key',
@@ -926,37 +891,256 @@ export const MEMBER_PROFILES: Record<string, MemberProfileDetail> = {
     },
     achievements: [
       {
-        icon: '🏙️',
-        title: 'Smart Mobility Infrastructure Excellence Award',
-        org: 'World Urban Transit Forum',
+        icon: '🏆',
+        title: 'World Smart City Mobility Innovation Winner',
+        org: 'Smart City Expo · Future Cities Transit Lab',
         year: '2025',
-      },
-      {
-        icon: '⚡',
-        title: 'Dynamic Electric Fleet Charging Mesh Patent',
-        org: 'USPTO Smart Tech Registry',
-        year: '2024',
+        description: 'Won Grand Mobility Award for a zero-emission autonomous shuttle mesh cutting downtown commuter wait times by 34%.',
       },
       {
         icon: '🚦',
-        title: 'Zero-Congestion V2X Telemetry Specification',
-        org: 'Connected Vehicle Standards Guild',
-        year: '2023',
-      },
-      {
-        icon: '🛰️',
-        title: 'Satellite Urban Sensing Initiative Lead',
-        org: 'International Smart Cities Council',
-        year: '2022',
-      },
-      {
-        icon: '🌐',
-        title: 'Resilient Municipal Sensor Grid Architecture',
-        org: 'IEEE Smart Grid Society',
-        year: '2021',
+        title: 'Green-Wave Bike Commute Pace Light',
+        org: 'Handlebar Side Project',
+        year: '2024',
+        description: 'Mapped seven downtown traffic light cycles into a tiny handlebar LED bar that tells me whether to speed up or coast to catch every green.',
       },
     ],
     recentTopics: ['SmartCities', 'AutonomousVehicles', 'Mobility', 'CleanGrid'],
+    status: 'away',
+    statusLabel: 'Active 11m ago',
+  },
+
+  user_sofia_mendoza: {
+    id: 'user_sofia_mendoza',
+    name: 'Sofia Mendoza',
+    username: '@sofiamendoza',
+    avatar: EXTRA_FEMALE_PORTRAITS[0],
+    coverUrl: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=1200&auto=format&fit=crop&q=80',
+    badge: 'Protein Design Fellow',
+    title: 'Principal Computational Biologist • HelixCraft BioLabs',
+    bio: 'Pioneering diffusion-based de novo enzyme engineering and closed-loop robotic wet-lab synthesis for rare metabolic therapies.',
+    organization: 'HelixCraft BioLabs • Johns Hopkins Alum',
+    email: 'sofia.mendoza@helixcraft.bio',
+    safetyNumber: '6412-8821-3104-7729',
+    hardwareStatus: 'Vault Active • Hardware Attested Bio-Enclave',
+    communitiesCount: 11,
+    connectionsCount: 1640,
+    brandStatus: { rankTitle: 'Legend I', level: 55, points: 5540, nextRank: 'Mythic V', progressPercent: 84 },
+    metrics: { honors: 'Laureate', patentsCount: 18, contributorRank: 'Top 0.4%' },
+    achievements: [
+      { icon: '🏅', title: 'CASP Protein Structure Prediction Top Rank', org: 'CASP · HelixCraft BioLabs', year: '2025', description: 'Ranked first in the de novo catalytic enzyme track for diffusion-guided active-site scaffolding validated in robotic wet labs.' },
+      { icon: '🧬', title: 'NIH Director’s New Innovator Award', org: 'National Institutes of Health', year: '2024', description: 'Selected for high-impact biomedical funding advancing closed-loop cell-free enzyme synthesis for rare metabolic therapies.' },
+      { icon: '🧪', title: 'Magnetic Stir-Plate Cold Brew Tower', org: 'Sunday Kitchen Build', year: '2023', description: 'Repurposed a retired computer fan and two neodymium magnets to swirl cold-brew grounds gently and cut steep time from 14 hours to 3.' },
+    ],
+    recentTopics: ['ProteinDesign', 'RFdiffusion', 'LabAutomation', 'Genomics'],
+    linkedinUrl: 'linkedin.com/in/sofia-mendoza-bio',
+    githubUrl: 'github.com/sofiamendoza-bio',
+    status: 'online',
+    statusLabel: 'Online',
+  },
+
+  user_devon_brooks: {
+    id: 'user_devon_brooks',
+    name: 'Devon Brooks',
+    username: '@devonbrooks',
+    avatar: EXTRA_MALE_PORTRAITS[0],
+    coverUrl: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=1200&auto=format&fit=crop&q=80',
+    badge: 'Cryptography Laureate',
+    title: 'Principal Cryptographer & Formal Verification Lead • ProofMesh Security',
+    bio: 'Architecting post-quantum lattice handshakes and machine-checked TLA+ consensus proofs for high-assurance sovereign networks.',
+    organization: 'ProofMesh Security • Carnegie Mellon Alum',
+    email: 'devon.brooks@proofmesh.sec',
+    safetyNumber: '7291-4418-9031-1827',
+    hardwareStatus: 'Vault Active • Post-Quantum Lattice HSM',
+    communitiesCount: 13,
+    connectionsCount: 1930,
+    brandStatus: { rankTitle: 'Mythic III', level: 61, points: 6120, nextRank: 'Mythic II', progressPercent: 79 },
+    metrics: { honors: '1st Prize', patentsCount: 15, contributorRank: 'Top 0.3%' },
+    achievements: [
+      { icon: '🏆', title: 'IACR CRYPTO Best Paper Honorable Mention', org: 'International Assoc. for Cryptologic Research', year: '2025', description: 'Recognized for a constant-time lattice key exchange eliminating timing side channels on embedded hardware security modules.' },
+      { icon: '🛡️', title: 'NIST Post-Quantum Standardization Contributor', org: 'NIST PQC · ProofMesh Security', year: '2024', description: 'Co-authored formal security reductions and reference Rust implementations adopted in post-quantum TLS transition drafts.' },
+      { icon: '🔐', title: 'Lava-Lamp Entropy Dice Roller', org: 'Weekend Crypto Toy', year: '2023', description: 'Aimed a cheap webcam at a $20 desk lava lamp to seed a quirky local dice-ware passphrase generator for my home NAS.' },
+    ],
+    recentTopics: ['PostQuantum', 'ZKProofs', 'TLAPlus', 'RustCrypto'],
+    linkedinUrl: 'linkedin.com/in/devon-brooks-crypto',
+    githubUrl: 'github.com/devonbrooks-zk',
+    status: 'away',
+    statusLabel: 'Auditing Code',
+  },
+
+  user_aisha_haddad: {
+    id: 'user_aisha_haddad',
+    name: 'Aisha Al-Haddad',
+    username: '@aishahaddad',
+    avatar: EXTRA_FEMALE_PORTRAITS[1],
+    coverUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&auto=format&fit=crop&q=80',
+    badge: 'Photonics Architect',
+    title: 'Silicon Photonics Architect • LumenMatrix Compute',
+    bio: 'Designing co-packaged optical matrix processors and 1.6 Tbps wafer-scale photonic interconnects to break the AI memory wall.',
+    organization: 'LumenMatrix Compute • University of Cambridge Alum',
+    email: 'aisha.haddad@lumenmatrix.io',
+    safetyNumber: '5182-9920-4712-8361',
+    hardwareStatus: 'Verified Enclave • Optical Root-of-Trust Key',
+    communitiesCount: 9,
+    connectionsCount: 1410,
+    brandStatus: { rankTitle: 'Legend II', level: 53, points: 5380, nextRank: 'Legend I', progressPercent: 86 },
+    metrics: { honors: 'Gold Medal', patentsCount: 22, contributorRank: 'Top 0.6%' },
+    achievements: [
+      { icon: '🏆', title: 'Optica Adolph Lomb Medal Finalist', org: 'Optica · LumenMatrix Compute', year: '2025', description: 'Honored for co-packaged silicon photonics interconnects sustaining 1.6 Tbps optical matrix throughput at sub-picojoule per bit.' },
+      { icon: '🌈', title: 'Window Prism Rainbow Wall Clock', org: 'Sunny Afternoon Experiment', year: '2024', description: 'Positioned three tiny optical prisms on a bookshelf that cast a shifting rainbow stripe onto numbered brass wall tacks as the sun moves.' },
+    ],
+    recentTopics: ['SiliconPhotonics', 'OpticalAI', 'ASIC', 'Semiconductors'],
+    linkedinUrl: 'linkedin.com/in/aisha-al-haddad',
+    githubUrl: 'github.com/aishahaddad-photonics',
+    status: 'online',
+    statusLabel: 'Lab Bench',
+  },
+
+  user_henrik_solberg: {
+    id: 'user_henrik_solberg',
+    name: 'Henrik Solberg',
+    username: '@henriksolberg',
+    avatar: EXTRA_MALE_PORTRAITS[1],
+    coverUrl: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&auto=format&fit=crop&q=80',
+    badge: 'Alpine Fellow',
+    title: 'Glaciologist & High-Latitude Field Cartographer • Nordic Polar Institute',
+    bio: 'Combining synthetic-aperture radar snowpack telemetry with backcountry alpine traverses to publish open safety maps for mountain explorers.',
+    organization: 'Nordic Polar Institute • NTNU Trondheim Alum',
+    email: 'henrik.solberg@nordicpolar.no',
+    safetyNumber: '8391-2104-6641-5901',
+    hardwareStatus: 'Field Vault • Satellite-Synced Hardware Key',
+    communitiesCount: 8,
+    connectionsCount: 1180,
+    brandStatus: { rankTitle: 'Master I', level: 46, points: 4610, nextRank: 'Legend V', progressPercent: 77 },
+    metrics: { honors: 'Explorer', patentsCount: 7, contributorRank: 'Top 1.8%' },
+    achievements: [
+      { icon: '🏆', title: 'National Geographic Explorer Grant Recipient', org: 'National Geographic Society · Polar Research', year: '2025', description: 'Awarded expedition grant to map sub-glacial meltwater channels across Svalbard using open synthetic-aperture radar telemetry.' },
+      { icon: '🏅', title: 'European Geosciences Union Cryosphere Medal', org: 'EGU · Nordic Polar Institute', year: '2024', description: 'Recognized for publishing open-access alpine snowpack stability maps used by Nordic rescue teams and backcountry guides.' },
+      { icon: '🗺️', title: 'Laser-Cut Birch Fjord Relief Map', org: 'Makerspace Weekend Build', year: '2023', description: 'Converted open elevation contours into 14 stacked slices of 3mm Baltic birch plywood showing every ridge around my hometown fjord.' },
+      { icon: '❄️', title: 'Porch Snow-Depth Ultrasonic Ruler', org: 'Winter Cabin Tinker', year: '2022', description: 'Mounted a weatherproof rangefinder under the cabin eaves to plot overnight snowfall inches onto a tiny kitchen chalkboard bot.' },
+    ],
+    recentTopics: ['Alpinism', 'Glaciology', 'Cartography', 'Backcountry'],
+    linkedinUrl: 'linkedin.com/in/henrik-solberg-polar',
+    githubUrl: 'github.com/henriksolberg-gis',
+    status: 'offline',
+    statusLabel: 'Offline',
+  },
+
+  user_meera_subramanian: {
+    id: 'user_meera_subramanian',
+    name: 'Meera Subramanian',
+    username: '@meerasubramanian',
+    avatar: EXTRA_FEMALE_PORTRAITS[2],
+    coverUrl: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?w=1200&auto=format&fit=crop&q=80',
+    badge: 'Electrochemistry Fellow',
+    title: 'Director of Solid-State Electrochemistry • NordCell Energy',
+    bio: 'Scaling sulfide solid-state silicon-anode battery packs past 500 Wh/kg with zero dendrite propagation for electric regional aviation.',
+    organization: 'NordCell Energy • IISc Bengaluru Alum',
+    email: 'meera.subramanian@nordcell.energy',
+    safetyNumber: '4920-7182-2201-9418',
+    hardwareStatus: 'Vault Active • FIDO2 Hardware Enclave',
+    communitiesCount: 12,
+    connectionsCount: 1760,
+    brandStatus: { rankTitle: 'Legend III', level: 51, points: 5190, nextRank: 'Legend II', progressPercent: 81 },
+    metrics: { honors: 'Pioneer', patentsCount: 19, contributorRank: 'Top 0.7%' },
+    achievements: [
+      { icon: '🏆', title: 'Electrochemical Society Battery Division Award', org: 'ECS · NordCell Energy', year: '2025', description: 'Honored for sulfide solid-state electrolyte formulations crossing 500 Wh/kg with zero lithium dendrite propagation over 1,200 cycles.' },
+      { icon: '🔋', title: 'MIT Energy Initiative Innovator Fellow', org: 'MIT Energy Initiative', year: '2024', description: 'Selected for advancing aviation-grade silicon-anode cell thermal safety protocols adopted by regional electric aircraft partners.' },
+      { icon: '⚡', title: 'Recycled Laptop-Cell Camping Lantern', org: 'Weekend Upcycle Build', year: '2023', description: 'Salvaged six healthy cells from a dead laptop pack and tucked them into a frosted mason jar with warm rotary-dimmer fairy LEDs.' },
+    ],
+    recentTopics: ['SolidState', 'Batteries', 'CleanEnergy', 'Electrochemistry'],
+    linkedinUrl: 'linkedin.com/in/meera-subramanian-energy',
+    githubUrl: 'github.com/meerasub-cells',
+    status: 'online',
+    statusLabel: 'Testing Cells',
+  },
+
+  user_julian_mercer: {
+    id: 'user_julian_mercer',
+    name: 'Julian Mercer',
+    username: '@julianmercer',
+    avatar: EXTRA_MALE_PORTRAITS[2],
+    coverUrl: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1200&auto=format&fit=crop&q=80',
+    badge: 'Spatial DSP Laureate',
+    title: 'Spatial Audio Director & C++ DSP Craftsman • ResonanceDSP Studios',
+    bio: 'Engineering zero-delay analog synthesizer models and head-tracked 7.1.4 Dolby Atmos rendering pipelines for musicians and cinema.',
+    organization: 'ResonanceDSP Studios • Imperial College London Alum',
+    email: 'julian.mercer@resonancedsp.audio',
+    safetyNumber: '3109-5582-7920-4192',
+    hardwareStatus: 'Hardware Enclave • Studio Key Paired',
+    communitiesCount: 10,
+    connectionsCount: 1340,
+    brandStatus: { rankTitle: 'Master II', level: 48, points: 4830, nextRank: 'Master I', progressPercent: 73 },
+    metrics: { honors: 'Top 2%', patentsCount: 10, contributorRank: 'Top 1.4%' },
+    achievements: [
+      { icon: '🏆', title: 'Technical GRAMMY Nominee — Spatial DSP Engine', org: 'Recording Academy · ResonanceDSP Studios', year: '2025', description: 'Nominated for zero-delay analog synthesizer circuit emulation and real-time head-tracked 7.1.4 Dolby Atmos mastering suites.' },
+      { icon: '🏅', title: 'DAFx Best Digital Audio Effects Paper', org: 'DAFx Conference · Imperial College Alumni', year: '2024', description: 'Awarded top research paper for antialiased nonlinear ladder-filter solvers running at 192 kHz on embedded studio hardware.' },
+      { icon: '🎬', title: 'Cinema Audio Society Technical Achievement', org: 'CAS Awards · Dolby Atmos Pipeline', year: '2023', description: 'Recognized for spatial acoustic room-modeling tools deployed on twelve international theatrical feature mixes.' },
+      { icon: '🎛️', title: 'Mint-Tin Pocket Tape Loop Synth', org: 'Sunday Soldering Tinker', year: '2022', description: 'Crammed a cassette motor speed knob and tiny spring reverb tank into a mint tin for dreamy lo-fi chords on long train rides.' },
+      { icon: '🎵', title: 'Houseplant Leaf-Touch MIDI Controller', org: 'Saturday Studio Experiment', year: '2021', description: 'Clipped capacitive touch leads onto a potted monstera so brushing different leaves triggers gentle Rhodes chords in my DAW.' },
+    ],
+    recentTopics: ['AudioDSP', 'DolbyAtmos', 'JUCE', 'Synthesizers'],
+    linkedinUrl: 'linkedin.com/in/julian-mercer-dsp',
+    githubUrl: 'github.com/julianmercer-dsp',
+    status: 'away',
+    statusLabel: 'Mixing Track',
+  },
+
+  user_naomi_watanabe: {
+    id: 'user_naomi_watanabe',
+    name: 'Naomi Watanabe',
+    username: '@naomiwatanabe',
+    avatar: EXTRA_FEMALE_PORTRAITS[3],
+    coverUrl: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=1200&auto=format&fit=crop&q=80',
+    badge: 'Autonomy Fellow',
+    title: 'Staff Bipedal Control Engineer • Stride Dynamics Tokyo',
+    bio: 'Bridging GPU-accelerated MuJoCo reinforcement learning policies to real-world humanoid and quadruped locomotion on rugged terrain.',
+    organization: 'Stride Dynamics Tokyo • University of Tokyo Alum',
+    email: 'naomi.watanabe@stridedynamics.jp',
+    safetyNumber: '9281-6310-4820-1592',
+    hardwareStatus: 'Vault Active • Real-Time Hardware Enclave',
+    communitiesCount: 11,
+    connectionsCount: 1580,
+    brandStatus: { rankTitle: 'Legend IV', level: 50, points: 5060, nextRank: 'Legend III', progressPercent: 78 },
+    metrics: { honors: 'Fellow', patentsCount: 13, contributorRank: 'Top 0.9%' },
+    achievements: [
+      { icon: '🏆', title: 'Robotics: Science and Systems Best Systems Paper', org: 'RSS · Stride Dynamics Tokyo', year: '2025', description: 'Honored for zero-shot MuJoCo sim-to-real bipedal locomotion policies traversing loose gravel and wet alpine stairs without falls.' },
+      { icon: '🦾', title: 'Self-Balancing Pencil Inverted Pendulum', org: 'Weekend Control Toy', year: '2024', description: 'Mounted a wooden pencil on a tiny salvaged printer rail with an encoder wheel just to watch a PID loop keep it upright all afternoon.' },
+    ],
+    recentTopics: ['HumanoidRobotics', 'WholeBodyMPC', 'Sim2Real', 'MuJoCo'],
+    linkedinUrl: 'linkedin.com/in/naomi-watanabe-robotics',
+    githubUrl: 'github.com/naomiwatanabe-mpc',
+    status: 'online',
+    statusLabel: 'Simulating',
+  },
+
+  user_mateo_castellanos: {
+    id: 'user_mateo_castellanos',
+    name: 'Mateo Castellanos',
+    username: '@mateocastellanos',
+    avatar: EXTRA_MALE_PORTRAITS[3],
+    coverUrl: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=1200&auto=format&fit=crop&q=80',
+    badge: 'Cinematography Fellow',
+    title: 'Director of Photography & Color Science Architect • SilverFrame Cinema',
+    bio: 'Shooting independent features with vintage 2x anamorphic optics and developing open ACES 2.0 film-print emulation transforms.',
+    organization: 'SilverFrame Cinema • UPC Barcelona Alum',
+    email: 'mateo.castellanos@silverframe.film',
+    safetyNumber: '1749-8021-5391-6821',
+    hardwareStatus: 'Verified Enclave • Studio Biometric Passkey',
+    communitiesCount: 9,
+    connectionsCount: 1290,
+    brandStatus: { rankTitle: 'Master III', level: 44, points: 4470, nextRank: 'Master II', progressPercent: 69 },
+    metrics: { honors: 'Jury Prize', patentsCount: 6, contributorRank: 'Top 2.1%' },
+    achievements: [
+      { icon: '🏆', title: 'Camerimage Golden Frog Finalist', org: 'Camerimage Film Festival · SilverFrame Cinema', year: '2025', description: 'Selected in the main cinematography competition for anamorphic natural-light feature photography graded in ACES 2.0.' },
+      { icon: '🎬', title: 'SMPTE Color Science Excellence Commendation', org: 'SMPTE · ACES 2.0 Working Group', year: '2024', description: 'Recognized for open-source photochemical film-print emulation transforms adopted by independent colorists across Europe.' },
+      { icon: '📷', title: 'Oatmeal-Can Pinhole Panorama Camera', org: 'Weekend Darkroom Build', year: '2023', description: 'Punched a 0.25mm brass pinhole into a matte-black canister to shoot dreamy curved-horizon Mediterranean beach exposures on 120 film.' },
+    ],
+    recentTopics: ['Cinematography', 'ACESColor', 'Anamorphic', 'FilmCraft'],
+    linkedinUrl: 'linkedin.com/in/mateo-castellanos-dp',
+    githubUrl: 'github.com/mateocastellanos-dctl',
+    status: 'away',
+    statusLabel: 'On Location',
   },
 };
 
@@ -984,122 +1168,430 @@ interface DomainAchievementSpec {
   domain: string;
   match: RegExp;
   icons: string[];
-  prefixes: string[];
-  suffixes: string[];
+  adjectives: string[];
+  nouns: string[];
   orgs: string[];
+  verbs: string[];
+  settings: string[];
   fallbackTopics: string[];
+  recognizableIcons: string[];
+  recognizableAwards: string[];
+  recognizableOrgs: string[];
+  recognizableImpacts: string[];
 }
 
 const DOMAIN_ACHIEVEMENT_SPECS: DomainAchievementSpec[] = [
   {
     domain: 'chess',
     match: /chess|fide|grandmaster|sicilian|bitboard|endgame|arbiter|tactic/i,
-    icons: ['♟️', '🏆', '🧠', '📜', '⏱️', '🎖️'],
-    prefixes: ['International', 'Nordic', 'European', 'Grandmaster', 'Tactical', 'Classical', 'Neural'],
-    suffixes: ['Mastery Citation', 'Endgame Research Medal', 'Tournament Distinction', 'Opening Theory Fellowship', 'Engine Evaluation Prize', 'Championship Honor'],
-    orgs: ['FIDE Technical Commission', 'European Chess Union', 'International Chess Analytics Guild', 'World Rapid & Blitz Council', 'Computer Chess Research Society', 'Nordic Strategy Institute'],
-    fallbackTopics: ['Endgame Strategy', 'Positional Analysis', 'Neural Evaluation', 'Opening Repertoires', 'Rapid Calculation', 'Tournament Direction'],
+    icons: ['♟️', '⏱️', '🪵', '📓', '🧩', '☕'],
+    adjectives: ['Pocket', 'Magnetic', 'E-Ink', 'Foldable', 'Tiny', 'Acoustic', 'Solar'],
+    nouns: ['Blunder-Replay LED Board', 'Opening Flashcard Printer', 'Endgame Puzzle Coaster', 'Tactile Chess Clock Mod', 'Wood-Turned Knight Stand', 'Park Blitz Tracker'],
+    orgs: ['Weekend Board Tinker', 'Sunday Chess Hack', 'Personal Side Experiment', 'Rainy-Day Craft', 'Coffeehouse Build'],
+    verbs: ['Wired up', 'Assembled', 'Hand-coded', '3D-printed', 'Patched together'],
+    settings: ['for Sunday park blitz games', 'for quick train-ride puzzle drills', 'using spare rotary knobs and scrap maple', 'so friends can replay wild sacrifices over espresso'],
+    fallbackTopics: ['Endgame Puzzles', 'Opening Traps', 'Rook Endings', 'Clock Drills', 'Board Craft', 'Blitz Analysis'],
+    recognizableIcons: ['🏆', '🏅', '🎖️', '♟️', '🌟'],
+    recognizableAwards: [
+      'FIDE International Master Norm',
+      'National Open Chess Championship Finalist',
+      'Titled Tuesday Grand Prix Winner',
+      'ICGA Computer Chess Olympiad Medalist',
+      'European Rapid Chess Top-10 Finisher',
+      'Chess Programming Excellence Prize',
+    ],
+    recognizableOrgs: [
+      'FIDE World Chess Federation',
+      'US Chess Federation · Open Championship',
+      'International Computer Games Association',
+      'European Chess Union',
+      'Chess.com Titled Series',
+    ],
+    recognizableImpacts: [
+      'finishing undefeated across nine classical rounds against top-seeded contenders',
+      'advancing neural evaluation pruning for tournament-strength endgame play',
+      'publishing an annotated endgame repertoire studied by over 40,000 club players',
+      'leading tournament preparation and live commentary for international championship broadcasts',
+    ],
   },
   {
     domain: 'culinary',
     match: /chef|culinary|baker|sourdough|pastry|gastronom|fromager|cacao|kaiseki|ferment/i,
-    icons: ['🍽️', '🍞', '🌿', '🏆', '🍷', '✨'],
-    prefixes: ['Artisan', 'Culinary', 'Heritage', 'Sensory', 'Botanical', 'Michelin-Circle', 'Terroir'],
-    suffixes: ['Gastronomy Laureate', 'Craft Excellence Award', 'Fermentation Science Citation', 'Culinary Innovation Prize', 'Flavor Chemistry Honor', 'Mastery Fellowship'],
-    orgs: ['International Gastronomy Academy', 'World Artisan Bakers Guild', 'Culinary Science & Terroir Forum', 'Global Food Heritage Council', 'Sensory Craft Institute', 'Modern Patisserie Collective'],
-    fallbackTopics: ['Wild Fermentation', 'Seasonal Sourcing', 'Flavor Extraction', 'Artisan Technique', 'Terroir Pairing', 'Cacao Science'],
+    icons: ['🍞', '🍵', '🌶️', '🍯', '🍋', '🥣'],
+    adjectives: ['Countertop', 'Mason-Jar', 'Pocket', 'DIY', 'Brass', 'Mini', 'Timer-Linked'],
+    nouns: ['Ferment Bubble Counter', 'Koji Warmth Incubator', 'Spice-Blend Ratio Wheel', 'Chili Oil Temp Beeper', 'Tea Steep Lift Arm', 'Butter Softening Dome'],
+    orgs: ['Kitchen Sensor Tinker', 'Sunday Culinary Build', 'Personal Food Experiment', 'Weekend Pantry Hack', 'Home Test Kitchen'],
+    verbs: ['Rigged up', 'Built', 'Tinkered with', 'Dialed in', 'Wired'],
+    settings: ['using a $6 thermistor and an old spice jar', 'to nail repeatable weekend brunch batches', 'after three delightfully chaotic test runs', 'for curious dinner-party friends'],
+    fallbackTopics: ['Wild Ferments', 'Pantry Pickles', 'Tea Steeping', 'Bread Hydration', 'Flavor Pairings', 'Pastry Glazes'],
+    recognizableIcons: ['🏆', '⭐', '🏅', '🍽️', '🎖️'],
+    recognizableAwards: [
+      'James Beard Foundation Semifinalist',
+      'Michelin Guide Bib Gourmand Recognition',
+      'World Pastry & Boulangerie Cup Finalist',
+      'Slow Food Culinary Innovation Laureate',
+      'International Fermentation Guild Gold Medal',
+      'Food & Wine Best New Culinary Craft Honoree',
+    ],
+    recognizableOrgs: [
+      'James Beard Foundation',
+      'Michelin Guide · Regional Culinary Board',
+      'World Gastronomy Institute',
+      'Artisan Bakers Guild International',
+      'Slow Food Innovation Council',
+    ],
+    recognizableImpacts: [
+      'developing heritage-grain sourdough and wild-koji tasting menus celebrating regional farms',
+      'pioneering zero-waste culinary fermentation programs adopted by twelve independent kitchens',
+      'earning national critical acclaim for precision seasonal pastry and botanical infusions',
+      'publishing an open reference handbook on traditional slow-fermentation techniques',
+    ],
   },
   {
     domain: 'cinema',
     match: /photo|cinema|film|lens|colorist|lighting|astro|leica|editorial|camera/i,
-    icons: ['🎬', '📷', '🌌', '✨', '🎞️', '🏆'],
-    prefixes: ['Anamorphic', 'Editorial', 'Optical', 'Documentary', 'Chromatic', 'Visual', 'Festival'],
-    suffixes: ['Cinematography Citation', 'Visual Craft Award', 'Optical Engineering Honor', 'Color Science Distinction', 'Documentary Fellowship', 'Festival Jury Prize'],
-    orgs: ['International Cinematographers Guild', 'Visual Storytelling Foundation', 'Optical Imaging Society', 'Global Color Science Council', 'Independent Film Craft Academy', 'Nordic Visual Arts Forum'],
-    fallbackTopics: ['Naturalistic Lighting', 'Color Grading Pipelines', 'Optical Collimation', 'Documentary Narrative', 'Night Exposure Craft', 'Studio Direction'],
+    icons: ['📷', '🎞️', '🌈', '🔦', '🎬', '✨'],
+    adjectives: ['Pinhole', 'Vintage', 'Pocket', 'Clothespin', 'Magnetic', 'Fold-Flat', 'Warm-Glow'],
+    nouns: ['35mm Film Drying Cabinet', 'Golden-Hour Sun-Angle Card', 'Desk Macro Light Tent', 'Contact-Sheet Loupe Lamp', 'Anamorphic Phone Clip', 'Shutter-Speed Tester'],
+    orgs: ['Weekend Optics Tinker', 'Darkroom Side Build', 'Saturday Camera Hack', 'Personal Visual Experiment', 'Studio Craft Log'],
+    verbs: ['Assembled', 'Converted', 'Built', 'Machined', 'Hacked together'],
+    settings: ['out of foamcore and spare aluminum tubing', 'for moody sunset photo walks', 'so vintage thrift-store lenses get a second life', 'in a single rainy Sunday afternoon'],
+    fallbackTopics: ['Color Swatches', 'Night Exposures', 'Pinhole Optics', 'Film Scans', 'Macro Lighting', 'Lens Mounts'],
+    recognizableIcons: ['🏆', '🎬', '🏅', '🌟', '📷'],
+    recognizableAwards: [
+      'Sundance Documentary Cinematography Honoree',
+      'World Press Photo Regional Jury Selection',
+      'ASC Emerging Cinematographer Award',
+      'Sony World Photography Shortlist',
+      'SMPTE Imaging & Color Science Commendation',
+      'Cannes Young Director Showcase Selection',
+    ],
+    recognizableOrgs: [
+      'American Society of Cinematographers',
+      'World Press Photo Foundation',
+      'Sundance Institute · Documentary Program',
+      'Society of Motion Picture & TV Engineers',
+      'International Center of Photography',
+    ],
+    recognizableImpacts: [
+      'capturing an internationally exhibited visual essay on coastal architecture and shifting light',
+      'developing open-source color grading LUTs adopted by independent feature post-houses',
+      'directing principal photography for an award-winning feature screened at 18 global festivals',
+      'advancing low-light optical lens workflows for documentary field cinematography',
+    ],
   },
   {
     domain: 'space',
     match: /space|orbital|astro|exoplanet|rocket|propulsion|lunar|thermal|cosmo|jwst|gaia|satellite/i,
-    icons: ['🛰️', '🚀', '🌌', '⚛️', '🔭', '🏆'],
-    prefixes: ['Deep-Space', 'Orbital', 'Interplanetary', 'Cryogenic', 'Astrophysical', 'Mission', 'Planetary'],
-    suffixes: ['Mission Excellence Award', 'Flight Systems Citation', 'Telemetry Innovation Prize', 'Spacecraft Engineering Medal', 'Observatory Research Grant', 'Aerospace Fellowship'],
-    orgs: ['International Astronautical Federation', 'Deep Space Systems Consortium', 'Orbital Mechanics Society', 'Planetary Exploration Council', 'Aerospace Thermal Institute', 'Astrophysical Instrumentation Union'],
-    fallbackTopics: ['Trajectory Optimization', 'Spectroscopic Sensing', 'Thermal Architecture', 'Propulsion Controls', 'Stellar Astrometry', 'Cryogenic Payloads'],
+    icons: ['🔭', '🛰️', '🌌', '🧭', '🎈', '✨'],
+    adjectives: ['Rooftop', 'Pocket', 'Solar', 'Brass', '3D-Printed', 'Mini', 'Backyard'],
+    nouns: ['Satellite Pass Chime', 'Moon-Phase Desk Dial', 'Star-Hopper Red Lamp', 'Weather-Balloon Sonde', 'Meteor Ping Receiver', 'Constellation Pinboard'],
+    orgs: ['Backyard Sky Experiment', 'Weekend Stargazer Build', 'Personal Optics Tinker', 'Garage Telemetry Hack', 'Night-Sky Side Project'],
+    verbs: ['Calibrated', 'Soldered', 'Built', 'Printed', 'Tuned'],
+    settings: ['from a $14 microcontroller and an acrylic dial', 'to spot clear-sky observing windows from the balcony', 'during a chilly meteor-shower campout', 'for neighborhood stargazing nights'],
+    fallbackTopics: ['Star Tracking', 'Lunar Phases', 'Sky Timelapses', 'Radio Meteors', 'Orbital Passes', 'Binocular Maps'],
+    recognizableIcons: ['🚀', '🏆', '🏅', '🛰️', '🌟'],
+    recognizableAwards: [
+      'NASA Group Achievement Award',
+      'AIAA Aerospace Systems Excellence Prize',
+      'ESA SmallSat Mission Innovation Medal',
+      'AAS Astronomical Instrumentation Honor',
+      'International Astronautical Congress Best Paper',
+      'COSPAR Outstanding Young Space Scientist',
+    ],
+    recognizableOrgs: [
+      'NASA Mission Directorate',
+      'American Institute of Aeronautics & Astronautics',
+      'European Space Agency · SmallSat Lab',
+      'American Astronomical Society',
+      'International Astronautical Federation',
+    ],
+    recognizableImpacts: [
+      'delivering flight-qualified guidance telemetry flown aboard low-Earth orbital payloads',
+      'improving autonomous star-tracker attitude accuracy by 42% under high solar glare',
+      'co-authoring peer-reviewed exoplanet transit photometry pipelines in ApJ',
+      'validating radiation-hardened thermal control subsystems for deep-space CubeSats',
+    ],
   },
   {
     domain: 'audio',
     match: /audio|music|synth|dsp|atmos|cello|orchestr|foley|mic|preamp|acoust|sound/i,
-    icons: ['🎹', '🎧', '🎼', '🔊', '🎙️', '🏆'],
-    prefixes: ['Spatial', 'Acoustic', 'Harmonic', 'Analog', 'Procedural', 'Sonic', 'Mastering'],
-    suffixes: ['Sound Craft Award', 'DSP Innovation Citation', 'Acoustic Design Medal', 'Audio Engineering Fellowship', 'Composition Distinction', 'Signal Processing Prize'],
-    orgs: ['Audio Engineering Society (AES)', 'International Spatial Sound Forum', 'Acoustic Hardware Guild', 'Contemporary Composition Alliance', 'Digital Signal Craft Institute', 'Immersive Media Audio Council'],
-    fallbackTopics: ['Spatial Synthesis', 'Analog Circuitry', 'Orchestral Scoring', 'Foley Textures', 'Mastering Precision', 'Neural Audio'],
+    icons: ['🎹', '🎧', '🎛️', '📻', '🔊', '🎵'],
+    adjectives: ['Mint-Tin', 'Contact-Mic', 'Pocket', 'Spring-Reverb', 'Wooden', 'Mini', 'Cassette'],
+    nouns: ['Lo-Fi Tape Loop Box', 'Rain-Texture Noise Synth', 'Desk Chime Metronome', 'Cardboard Horn Speaker', 'Plant-Touch MIDI Pad', 'Acoustic Echo Sampler'],
+    orgs: ['Sunday Synth Hack', 'Weekend Audio Tinker', 'Personal Sound Experiment', 'Bedroom Studio Build', 'Lo-Fi Craft Project'],
+    verbs: ['Soldered', 'Patched', 'Wired', 'Built', 'Sampled'],
+    settings: ['inside a salvaged metal candy tin', 'for spontaneous train-ride beat sketches', 'using thrift-store springs and a $2 piezo disc', 'over one caffeinated Saturday night'],
+    fallbackTopics: ['Tape Loops', 'Field Ambience', 'Mini Synths', 'Room Reverbs', 'Piezo Percussion', 'Vinyl Crackle'],
+    recognizableIcons: ['🏆', '🏅', '🎼', '🎖️', '🌟'],
+    recognizableAwards: [
+      'Audio Engineering Society Best Paper Award',
+      'NAMM TEC Award Finalist — Signal Processing',
+      'DAFx Spatial Synthesis Distinction',
+      'MPSE Golden Reel Sound Design Nominee',
+      'ICMC Computer Music Innovation Prize',
+      'Sound on Sound Studio Engineering Honor',
+    ],
+    recognizableOrgs: [
+      'Audio Engineering Society',
+      'NAMM Foundation · TEC Awards',
+      'International Digital Audio Effects Conference',
+      'Motion Picture Sound Editors',
+      'International Computer Music Association',
+    ],
+    recognizableImpacts: [
+      'shipping zero-latency acoustic modeling engines used on platinum studio releases',
+      'developing real-time binaural room-impulse synthesis for live spatial performances',
+      'authoring open-source C++ DSP filters downloaded by over 65,000 audio engineers',
+      'designing precision studio mastering workflows for orchestral and film scoring',
+    ],
   },
   {
     domain: 'gaming',
     match: /game|gaming|esports|vulkan|shader|raytrac|vr|xr|netcode|houdini|gameplay|unreal|unity/i,
-    icons: ['🎮', '⚡', '🧊', '🖥️', '🏆', '✨'],
-    prefixes: ['Real-Time', 'Volumetric', 'Procedural', 'Deterministic', 'Spatial', 'Interactive', 'Compute'],
-    suffixes: ['Graphics Engineering Prize', 'Engine Architecture Award', 'Simulation Excellence Citation', 'Interactive Systems Honor', 'Rendering Breakthrough Medal', 'Gameplay Tech Fellowship'],
-    orgs: ['SIGGRAPH Real-Time Collective', 'Interactive Engine Guild', 'Vulkan & GPU Compute Forum', 'Global Esports Analytics Board', 'Spatial XR Developers Council', 'Procedural Worlds Society'],
-    fallbackTopics: ['Raytracing Pipelines', 'Rollback Netcode', 'Procedural Worldgen', 'Spatial Haptics', 'Compute Shaders', 'Frame Telemetry'],
+    icons: ['🎮', '🕹️', '👾', '🎲', '📺', '✨'],
+    adjectives: ['Palm-Sized', 'CRT-Style', 'One-Button', 'Pixel', 'Handheld', 'Retro', 'Wooden'],
+    nouns: ['Arcade Fight-Stick Mini', 'Shader Lava-Lamp Toy', 'Procedural Dungeon Postcard', 'Dice-Tower LED Counter', '8-Bit Chiptune Doorbell', 'Desk Pet Pixel Screen'],
+    orgs: ['Weekend Game Jam Toy', '48-Hour Micro-Build', 'Personal Shader Experiment', 'Saturday Retro Hack', 'Living-Room Arcade DIY'],
+    verbs: ['Coded', 'Wired', 'Carved', 'Prototyped', 'Flashed'],
+    settings: ['in 200 lines of shader math and an old OLED', 'for hilarious Friday couch co-op nights', 'using leftover mechanical arcade buttons', 'just to see if it could run at 60 FPS on a keychain chip'],
+    fallbackTopics: ['Mini Shaders', 'Pixel Toys', 'Retro Controls', 'Dice Physics', 'Chiptune Loops', 'Pocket Arcades'],
+    recognizableIcons: ['🏆', '🏅', '🎮', '🌟', '🎖️'],
+    recognizableAwards: [
+      'ACM SIGGRAPH Real-Time Live! Honoree',
+      'Independent Games Festival Excellence Finalist',
+      'GDC Best Technical Rendering Talk',
+      'Game Developers Choice Innovation Nominee',
+      'Khronos Vulkan Ecosystem Contributor Award',
+      'BAFTA Games Technical Achievement Shortlist',
+    ],
+    recognizableOrgs: [
+      'ACM SIGGRAPH · Real-Time Graphics',
+      'Game Developers Conference (GDC)',
+      'Independent Games Festival (IGF)',
+      'Khronos Group · Graphics Standards',
+      'BAFTA Games Committee',
+    ],
+    recognizableImpacts: [
+      'delivering deterministic rollback netcode sustaining sub-16ms multiplayer frame pacing',
+      'pioneering real-time global illumination shaders running at 120 FPS on mobile GPUs',
+      'shipping critically acclaimed procedural world tools used by 30+ indie studios',
+      'leading core engine architecture for titles surpassing 2M concurrent players',
+    ],
   },
   {
     domain: 'security',
     match: /security|crypto|zero-knowledge|zk|post-quantum|enclave|trust|audit|ledger|cloudflare/i,
-    icons: ['🛡️', '🔐', '📜', '⚡', '🌐', '🏆'],
-    prefixes: ['Zero-Knowledge', 'Post-Quantum', 'Verifiable', 'Hardware-Attested', 'Cryptographic', 'Sovereign', 'Adversarial'],
-    suffixes: ['Security Research Prize', 'Protocol Verification Medal', 'Cryptography Distinction', 'Trust Architecture Citation', 'Enclave Assurance Award', 'Privacy Engineering Honor'],
-    orgs: ['Real-World Cryptography Council', 'International Security Audit Board', 'Zero-Trust Systems Alliance', 'Hardware Enclave Consortium', 'Applied Cryptography Institute', 'Global Cyber Resilience Forum'],
-    fallbackTopics: ['Lattice Key Exchange', 'Formal Protocol Proofs', 'Hardware Attestation', 'Adversarial Fuzzing', 'Zero-Trust Routing', 'Key Management'],
+    icons: ['🔐', '🔑', '📟', '🧩', '🕯️', '⚡'],
+    adjectives: ['Offline', 'Paper-Tape', 'NFC', 'Pocket', 'Acoustic', 'Magnetic', 'Tactile'],
+    nouns: ['Dice-Ware Entropy Wheel', 'Knock-Code Drawer Latch', 'Thermal Puzzle Printer', 'LED Wi-Fi Ping Bar', 'Laser Tripwire Cat Alarm', 'Cipher Decoder Ring'],
+    orgs: ['Weekend Tinker Build', 'Saturday Hardware Hack', 'Personal Crypto Toy', 'Home Lab Experiment', 'Desk Gadget Craft'],
+    verbs: ['Soldered', 'Assembled', 'Scripted', 'Prototyped', 'Engineered'],
+    settings: ['from an old receipt printer and spare brass gears', 'for neighborhood treasure-hunt puzzle nights', 'with zero cloud calls and a single coin battery', 'just for the joy of tactile physical security'],
+    fallbackTopics: ['Dice Entropy', 'NFC Triggers', 'Paper Ciphers', 'Packet Blinkers', 'Puzzle Locks', 'Local Sensors'],
+    recognizableIcons: ['🏆', '🛡️', '🏅', '🎖️', '🌟'],
+    recognizableAwards: [
+      'USENIX Security Distinguished Paper Award',
+      'IEEE S&P Best Practical Cryptography Honor',
+      'Black Hat Pwnie Award Nominee',
+      'DEF CON CTF Top-5 Finalist',
+      'ACM CCS Best Artifact Recognition',
+      'OpenSSF Critical Infrastructure Security Award',
+    ],
+    recognizableOrgs: [
+      'USENIX Security Symposium',
+      'IEEE Symposium on Security & Privacy',
+      'ACM Conference on Computer & Comms Security',
+      'Open Source Security Foundation',
+      'Black Hat Review Board',
+    ],
+    recognizableImpacts: [
+      'disclosing and patching high-severity memory-safety flaws protecting millions of endpoints',
+      'authoring formally verified zero-knowledge circuits audited with zero critical findings',
+      'hardening production post-quantum TLS handshakes across global edge networks',
+      'leading open-source cryptographic protocol audits for critical public infrastructure',
+    ],
   },
   {
     domain: 'robotics',
     match: /robot|slam|kalman|lidar|tactile|autonomous|drone|flight|kinematic|perception|motor|motion/i,
-    icons: ['🤖', '📡', '⚙️', '🚀', '🔬', '🏆'],
-    prefixes: ['Autonomous', 'Embodied', 'Dexterous', 'Closed-Loop', 'Multi-Sensor', 'Precision', 'Field'],
-    suffixes: ['Robotics Innovation Award', 'Perception Systems Medal', 'Autonomy Research Citation', 'Control Theory Prize', 'Mechatronics Distinction', 'Field Robotics Fellowship'],
-    orgs: ['IEEE Robotics & Automation Council', 'Autonomous Systems Consortium', 'Embodied Intelligence Forum', 'Field Mechatronics Institute', 'Sensor Fusion Research Union', 'International Control Society'],
-    fallbackTopics: ['Visual SLAM', 'Tactile Manipulation', 'Sensor Fusion', 'Flight Stability', 'Sim2Real Transfer', 'Motion Planning'],
+    icons: ['🤖', '🦾', '🚲', '⚙️', '🐢', '💡'],
+    adjectives: ['Cardboard', 'Desk-Sized', 'Origami', 'Solar', 'Two-Servo', 'Magnetic', 'Mini'],
+    nouns: ['Sticky-Note Delivery Bot', 'Self-Balancing Pencil Rig', 'Plant-Chasing Sun Walker', 'Ping-Pong Ball Catapult', 'Tea-Bag Dipping Arm', 'Window-Sill Rover'],
+    orgs: ['Garage Servo Build', 'Sunday Robotics Tinker', 'Personal Motion Experiment', 'Weekend Bench Hack', 'Kitchen-Table Prototype'],
+    verbs: ['Built', 'Laser-cut', 'Wired', 'Programmed', 'Assembled'],
+    settings: ['out of Popsicle sticks, two micro-servos, and a tiny IMU', 'to fetch pens from across the workbench', 'using salvaged printer motors on a rainy Saturday', 'to test balance loops on a coffee table'],
+    fallbackTopics: ['Mini Servos', 'Desk Rovers', 'Balance Loops', 'Origami Walkers', 'Sensor Toys', 'Cable Mechanisms'],
+    recognizableIcons: ['🏆', '🏅', '🦾', '🎖️', '🌟'],
+    recognizableAwards: [
+      'IEEE IROS Best Autonomous Navigation Paper',
+      'CoRL Robot Learning Best Systems Award',
+      'DARPA Subterranean Autonomy Commendation',
+      'IEEE RAS Early Career Robotics Honor',
+      'ROSCon Open-Source Robotics Excellence Prize',
+      'ICRA Best Field Robotics Demonstration',
+    ],
+    recognizableOrgs: [
+      'IEEE Robotics & Automation Society',
+      'Conference on Robot Learning (CoRL)',
+      'Open Robotics · ROSCon',
+      'Robotics: Science and Systems Foundation',
+      'DARPA Robotics Challenge Alumni',
+    ],
+    recognizableImpacts: [
+      'achieving centimeter-level LiDAR-inertial SLAM across GPS-denied industrial environments',
+      'deploying sim-to-real dexterous manipulation policies across 200+ warehouse arms',
+      'open-sourcing real-time MPC controllers cited by over 350 academic robotics labs',
+      'reducing autonomous edge perception latency to under 8 milliseconds on embedded SoCs',
+    ],
   },
   {
     domain: 'climate',
     match: /climate|battery|energy|microgrid|solar|green|sustainab|esg|grid|northvolt|clean/i,
-    icons: ['🌱', '🔋', '☀️', '⚡', '🌍', '🏆'],
-    prefixes: ['Grid-Scale', 'Solid-State', 'Resilient', 'Decarbonized', 'Electrochemical', 'Sustainable', 'Clean'],
-    suffixes: ['Energy Breakthrough Award', 'Climate Systems Citation', 'Grid Engineering Medal', 'Sustainability Fellowship', 'Storage Innovation Prize', 'CleanTech Distinction'],
-    orgs: ['Global Clean Energy Council', 'Grid Resilience Research Forum', 'Electrochemical Systems Union', 'Climate Infrastructure Alliance', 'Sustainable Engineering Institute', 'Renewable Telemetry Society'],
-    fallbackTopics: ['Solid-State Cells', 'Microgrid Balancing', 'Grid Telemetry', 'Climate Resilience', 'Thermal Storage', 'Energy Forecasting'],
+    icons: ['☀️', '🌿', '🔋', '🌧️', '🚲', '🪴'],
+    adjectives: ['Solar-Powered', 'Balcony', 'Upcycled', 'Rainwater', 'Window-Sill', 'Pocket', 'Low-Watt'],
+    nouns: ['Herb Self-Watering Pot', 'Compost Heat Notifier', 'Off-Peak Kettle Glow Bar', 'Bike-Dynamo Picnic Charger', 'Terrarium Mist Controller', 'Patio Wind Chime Meter'],
+    orgs: ['Weekend Eco-Tinker', 'Balcony Maker Build', 'Personal Garden Experiment', 'Upcycle Workshop Project', 'Neighborhood DIY Log'],
+    verbs: ['Upcycled', 'Wired', 'Built', 'Paired', 'Assembled'],
+    settings: ['from a salvaged garden-light panel and a $4 moisture probe', 'so balcony tomatoes survive scorching summer weeks', 'to visualize live neighborhood solar peaks at a glance', 'during a sunny community-garden weekend'],
+    fallbackTopics: ['Solar Gadgets', 'Balcony Gardens', 'Rain Sensors', 'Cell Upcycling', 'Compost Probes', 'Eco Timers'],
+    recognizableIcons: ['🏆', '🌍', '🏅', '⚡', '🌟'],
+    recognizableAwards: [
+      'ARPA-E Energy Innovation Summit Honoree',
+      'Breakthrough Energy Fellows Finalist',
+      'Earthshot Prize Technical Nominee',
+      'IEEE Sustainable Energy Systems Award',
+      'Global CleanTech Top Innovator Distinction',
+      'Nature Energy Featured Research Contributor',
+    ],
+    recognizableOrgs: [
+      'ARPA-E · U.S. Department of Energy',
+      'Breakthrough Energy Fellows',
+      'IEEE Power & Energy Society',
+      'Global CleanTech Innovation Forum',
+      'International Renewable Energy Agency',
+    ],
+    recognizableImpacts: [
+      'scaling grid-interactive battery dispatch algorithms cutting peak curtailment by 41%',
+      'engineering recycled cathode chemistries validated across 1,500 commercial cycles',
+      'deploying autonomous solar forecasting across 180 MW of community microgrids',
+      'publishing open lifecycle carbon datasets adopted by municipal climate planners',
+    ],
   },
   {
     domain: 'design',
     match: /design|frontend|react|figma|hci|interface|typography|crdt|webgl|product|ux/i,
-    icons: ['🎨', '📐', '✨', '🖥️', '🏆', '💡'],
-    prefixes: ['Spatial', 'Tactile', 'Local-First', 'Adaptive', 'High-Craft', 'Interactive', 'Collaborative'],
-    suffixes: ['Interface Craft Award', 'Design Systems Citation', 'HCI Excellence Medal', 'Web Architecture Prize', 'Interaction Fellowship', 'Digital Craft Honor'],
-    orgs: ['International HCI & Design Guild', 'Web Performance & UI Consortium', 'Interactive Systems Society', 'Global Digital Craft Academy', 'Collaborative Software Forum', 'Modern Typography & UX Council'],
-    fallbackTopics: ['Design Systems', 'Local-First Sync', 'Spatial Interfaces', 'Sub-Frame Rendering', 'Keyboard Workflows', 'Motion Engineering'],
+    icons: ['🎨', '🖋️', '📐', '✨', '📓', '🧩'],
+    adjectives: ['Tactile', 'Pen-Plotter', 'Spring-Physics', 'E-Ink', 'Risograph', 'Pocket', 'Analog'],
+    nouns: ['Storefront Color Swatcher', 'Desk Pomodoro Flip Tile', 'Handwritten Zine Font', 'Rotary Podcast Scrubber', 'Weather-Mood Palette Frame', 'Postcard Sketch Bot'],
+    orgs: ['Sunday Design Toy', 'Weekend Interaction Build', 'Personal Craft Experiment', 'Desk Studio Project', 'Side-Quest Prototype'],
+    verbs: ['Crafted', 'Coded', 'Designed', 'Sketched', 'Built'],
+    settings: ['over two cups of iced oat latte on a Sunday', 'to make everyday desk rituals feel calmer and more tactile', 'as a tiny open web toy for design friends', 'combining brass hardware with playful spring curves'],
+    fallbackTopics: ['Micro-Toys', 'Color Walks', 'Zine Fonts', 'Desk Dials', 'Plotter Art', 'Paper Interfaces'],
+    recognizableIcons: ['🏆', '🏅', '✨', '🎖️', '🌟'],
+    recognizableAwards: [
+      'Apple Design Award Finalist — Interaction',
+      'iF Design Gold Award — Digital Product',
+      'Fast Company Innovation by Design Honoree',
+      'Webby Award Winner — Best User Experience',
+      'ACM UIST Best Interactive Systems Paper',
+      'Type Directors Club Certificate of Excellence',
+    ],
+    recognizableOrgs: [
+      'iF International Forum Design',
+      'Fast Company · Innovation by Design',
+      'International Academy of Digital Arts',
+      'ACM Symposium on User Interface Software',
+      'Type Directors Club New York',
+    ],
+    recognizableImpacts: [
+      'architecting an accessible design system serving over 14 million monthly active users',
+      'pioneering zero-latency CRDT multiplayer canvas interactions with 60fps spring physics',
+      'establishing WCAG AAA typography and motion standards across flagship creative suites',
+      'winning international acclaim for calm, tactile mobile interaction patterns',
+    ],
   },
   {
     domain: 'quant',
     match: /quant|stochastic|bayesian|market|finance|stripe|ledger|transaction|risk/i,
-    icons: ['📊', '⚡', '🧮', '🌐', '🏆', '📜'],
-    prefixes: ['Stochastic', 'Sub-Microsecond', 'Bayesian', 'High-Reliability', 'Deterministic', 'Quantitative', 'Global'],
-    suffixes: ['Inference Architecture Prize', 'Execution Systems Medal', 'Reliability Engineering Award', 'Numerical Modeling Citation', 'Financial Infrastructure Honor', 'Systems Resilience Fellowship'],
-    orgs: ['Quantitative Computing Society', 'High-Reliability Systems Forum', 'Applied Statistics & Execution Guild', 'Global Transaction Systems Council', 'Distributed Infrastructure Union', 'Computational Finance Institute'],
-    fallbackTopics: ['Time-Series Modeling', 'Event-Driven Ledgers', 'Low-Latency Execution', 'Chaos Resilience', 'Probabilistic Inference', 'Throughput Tuning'],
+    icons: ['📟', '🎲', '📊', '☕', '🚌', '⏱️'],
+    adjectives: ['E-Ink', 'Pocket', 'Flip-Dot', 'Bayesian', 'Neighborhood', 'Sunday', 'Tiny'],
+    nouns: ['Transit Wait-Time Forecaster', 'Bakery Croissant Stock Ticker', 'Board-Game Odds Calculator', 'Coffee Queue Estimator', 'Rain-Umbrella Decision Dial', 'Book-Swap Ledger'],
+    orgs: ['Weekend Data Tinker', 'Personal Stats Experiment', 'Sunday Side Build', 'Neighborhood Tracker', 'Desk Gadget Hack'],
+    verbs: ['Built', 'Trained', 'Scripted', 'Wired', 'Modeled'],
+    settings: ['using three weeks of casual morning commute observations', 'on a battery-sipping e-paper fridge screen', 'to settle friendly weekend trivia wagers with friends', 'in one quiet Saturday afternoon'],
+    fallbackTopics: ['Commute Models', 'Dice Stats', 'Queue Timers', 'Local Trackers', 'Habit Charts', 'Mini Tickers'],
+    recognizableIcons: ['🏆', '🏅', '📊', '🎖️', '🌟'],
+    recognizableAwards: [
+      'Risk.net Quant of the Year Shortlist',
+      'SIAM Financial Mathematics Best Paper',
+      'ACM ICAIF Best Quantitative Systems Award',
+      'Kaggle Grandmaster — Time-Series Forecasting',
+      'FinTech Infrastructure Excellence Prize',
+      'International Bayesian Computing Honor',
+    ],
+    recognizableOrgs: [
+      'Society for Industrial & Applied Mathematics',
+      'ACM International Conference on AI in Finance',
+      'Risk.net Quantitative Research Board',
+      'Kaggle Competition Grandmasters',
+      'Global FinTech Engineering Forum',
+    ],
+    recognizableImpacts: [
+      'building deterministic real-time ledger settlement pipelines processing 50,000+ TPS',
+      'developing calibrated Bayesian tail-risk models reducing portfolio drawdown by 28%',
+      'ranking top 0.1% globally across high-frequency forecasting benchmarks',
+      'publishing open-source stochastic simulation libraries adopted by quantitative teams',
+    ],
   },
   {
     domain: 'ai_systems',
     match: /./,
-    icons: ['⚡', '🔬', '🚀', '📜', '🌐', '🏆'],
-    prefixes: ['Exascale', 'Kernel-Level', 'Distributed', 'Heterogeneous', 'Foundation', 'Parallel', 'Systems'],
-    suffixes: ['Architecture Excellence Award', 'Compute Innovation Citation', 'Systems Engineering Medal', 'Research Impact Prize', 'Open Infrastructure Honor', 'Technical Leadership Fellowship'],
-    orgs: ['ACM Systems & Architecture Forum', 'Frontier Compute Consortium', 'Open ML Infrastructure Guild', 'High-Performance Silicon Council', 'Distributed Computing Society', 'Applied AI Systems Institute'],
-    fallbackTopics: ['Cluster Scheduling', 'Kernel Fusion', 'Consensus Fabrics', 'Memory Coherency', 'Graph Lowering', 'Inference Runtimes'],
+    icons: ['⌨️', '🌿', '📟', '☕', '💡', '🔧'],
+    adjectives: ['Pocket', 'E-Ink', 'Whisper-Quiet', 'Desk-Top', 'Weekend', 'Brass', 'Mini'],
+    nouns: ['Birdsong Window Classifier', 'Morning Commute Weather Lamp', 'Rotary Focus Timer Cube', 'Receipt-Printer Todo Strip', 'Fridge Expiry Reminder Tag', 'Espresso Shot Logger'],
+    orgs: ['Weekend Hardware Build', 'Sunday Side Experiment', 'Personal Desk Tinker', 'Rainy-Day Hack', 'Home Workshop Project'],
+    verbs: ['Soldered', 'Built', 'Wired', 'Flashed', 'Crafted'],
+    settings: ['using a $9 microcontroller and parts from a junk drawer', 'to replace annoying phone notifications with calm desk cues', 'over a single cozy weekend with plenty of tea', 'for friends who love delightfully specific everyday gadgets'],
+    fallbackTopics: ['Desk Widgets', 'Tiny Sensors', 'E-Ink Displays', 'Bird Classifiers', 'Ambient Lamps', 'Mini Timers'],
+    recognizableIcons: ['🏆', '🏅', '🌟', '🎖️', '⚡'],
+    recognizableAwards: [
+      'NeurIPS Spotlight Paper — Efficient AI Systems',
+      'ICML Outstanding Systems Paper Honorable Mention',
+      'MLSys Best Artifact & Benchmark Award',
+      'CVPR Oral Presentation — Multimodal Reasoning',
+      'ACM SOSP Best Distributed AI Systems Paper',
+      'Forbes AI 50 Core Engineering Contributor',
+    ],
+    recognizableOrgs: [
+      'NeurIPS Conference Committee',
+      'International Conference on Machine Learning',
+      'Conference on Machine Learning & Systems',
+      'ACM SIGOPS · Systems Research',
+      'IEEE/CVF Computer Vision Foundation',
+    ],
+    recognizableImpacts: [
+      'cutting edge transformer inference memory footprints by 68% via 4-bit quantization',
+      'leading open-source distributed training kernels starred by 14,000+ AI engineers',
+      'delivering deterministic multi-agent orchestration benchmarks adopted industry-wide',
+      'publishing high-impact systems papers cited over 1,200 times in AI infrastructure',
+    ],
   },
 ];
+
+function parseMemberAchievementYear(year?: string): number {
+  if (!year) return 0;
+  const matches = String(year).match(/\d{4}/g);
+  if (!matches || matches.length === 0) return 0;
+  return Math.max(...matches.map((m) => parseInt(m, 10) || 0));
+}
+
+function sortMemberAchievementsDesc<T extends { year?: string }>(items: T[]): T[] {
+  return items
+    .map((item, idx) => ({ item, idx, sortYear: parseMemberAchievementYear(item.year) }))
+    .sort((a, b) => (b.sortYear !== a.sortYear ? b.sortYear - a.sortYear : a.idx - b.idx))
+    .map((entry) => entry.item);
+}
 
 const assignedAchievementsByPerson = new Map<
   string,
@@ -1111,21 +1603,25 @@ const usedAchievementDescriptions = new Set<string>();
 // Pre-register every static MEMBER_PROFILES achievement so no dynamic person can collide with them
 for (const profile of Object.values(MEMBER_PROFILES)) {
   const cKey = canonicalizeProfilePersonKey(profile.name);
-  const enriched = profile.achievements.map((a) => {
-    const desc =
-      a.description ||
-      `Honored by ${a.org} (${a.year}) for ${profile.name}'s work on ${a.title.toLowerCase()}.`;
-    usedAchievementTitles.add(a.title.toLowerCase());
-    usedAchievementDescriptions.add(desc.toLowerCase());
-    return { ...a, description: desc };
-  });
+  const enriched = sortMemberAchievementsDesc(
+    profile.achievements.map((a) => {
+      const desc =
+        a.description ||
+        `Recognized in ${a.year} for ${profile.name}'s work on ${a.title.toLowerCase()}.`;
+      usedAchievementTitles.add(a.title.toLowerCase());
+      usedAchievementDescriptions.add(desc.toLowerCase());
+      return { ...a, description: desc };
+    })
+  );
   profile.achievements = enriched;
   assignedAchievementsByPerson.set(cKey, enriched);
 }
 
 /**
- * Generates 3 to 6 strictly unique, domain-accurate achievements for any given author.
- * Guarantees ZERO shared achievement titles or descriptions across the entire platform.
+ * Generates 2 to 5 strictly unique Talent Showcase items per profile:
+ * - At least half (Math.ceil(count / 2)) are recognizable domain achievements.
+ * - The remaining items are unique quirky weekend builds & personal experiments.
+ * - Always ordered in strict descending year order with ZERO shared titles or descriptions.
  */
 export function generateUniqueAchievementsForAuthor(
   authorName: string,
@@ -1151,70 +1647,144 @@ export function generateUniqueAchievementsForAuthor(
     DOMAIN_ACHIEVEMENT_SPECS.find((s) => s.match.test(profileSignal)) ||
     DOMAIN_ACHIEVEMENT_SPECS[DOMAIN_ACHIEVEMENT_SPECS.length - 1];
 
-  const targetCount = 3 + (absHash % 4); // 3, 4, 5, or 6 unique achievements
+  // Vary cleanly between 2 and 5 items per profile; at least half recognizable
+  const targetCount = 2 + (absHash % 4);
+  const recognizableCount = Math.ceil(targetCount / 2);
   const skillTopics = (memberContext?.skills || [])
     .map((s) => s.trim())
-    .filter((s) => s.length >= 3);
-  const headlineParts = (authorHeadline || '')
-    .split(/[,•&]+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length >= 4 && s.length <= 36);
+    .filter((s) => s.length >= 3 && s.length <= 24);
+  const personalTopics = [...new Set([...spec.fallbackTopics, ...skillTopics])];
+  const firstName = authorName.split(' ')[0] || 'Maker';
+  const companyTag = memberContext?.company?.split('•')[0]?.trim();
 
-  const personalTopics = [...new Set([...skillTopics, ...headlineParts, ...spec.fallbackTopics])];
-  const companyTag = memberContext?.company?.trim();
+  const EXTRA_FLAVOR_MODIFIERS = [
+    'v2', 'Mk.II', 'Compact', 'Travel', 'Porch', 'Kitchen', 'Balcony', 'Studio',
+    'Desk', 'Commuter', 'Nightstand', 'Workshop', 'Loft', 'Patio', 'Pocket', 'Analog',
+  ];
+  const RECOGNIZABLE_TRACKS = [
+    'Excellence Award',
+    'Distinction',
+    'Best Paper Honor',
+    'Innovation Prize',
+    'Fellowship',
+    'Keynote Honor',
+    'Laureate',
+    'Finalist',
+  ];
 
   const result: Array<{ icon: string; title: string; org: string; year: string; description: string }> = [];
 
   for (let i = 0; i < targetCount; i++) {
-    const itemSeed = stableProfileHash(`${cKey}::ach::${i}`);
-    const topic = personalTopics[i % personalTopics.length] || spec.fallbackTopics[i % spec.fallbackTopics.length];
-    const icon = spec.icons[(itemSeed + i) % spec.icons.length];
-    const org = spec.orgs[(itemSeed + i * 3) % spec.orgs.length];
-    const yearNum = 2025 - ((itemSeed + i) % 5);
-    const year = i === 1 && yearNum < 2024 ? `${yearNum}–2025` : String(yearNum);
+    const isRecognizable = i < recognizableCount;
+    // Strict descending years (e.g. 2025, 2024, 2023, 2022, 2021)
+    const year = String(2025 - i);
+    const itemSeed = stableProfileHash(
+      `${cKey}::${isRecognizable ? 'recognizable_honor' : 'quirky_build'}::${i}`
+    );
+    const topic =
+      personalTopics[(itemSeed + i) % personalTopics.length] ||
+      spec.fallbackTopics[i % spec.fallbackTopics.length];
+    const loc = memberContext?.location?.split(',')[0]?.trim();
 
-    let title = '';
-    for (let attempt = 0; attempt < 24; attempt++) {
-      const prefix = spec.prefixes[(itemSeed + i + attempt) % spec.prefixes.length];
-      const suffix = spec.suffixes[(itemSeed + i * 2 + attempt * 3) % spec.suffixes.length];
-      const cleanTopic = topic.replace(/^and\s+/i, '').trim();
-      const candidateTitle =
-        attempt === 0
-          ? `${cleanTopic} ${suffix}`
-          : attempt === 1
-          ? `${prefix} ${cleanTopic} ${suffix}`
-          : `${prefix} ${cleanTopic} ${suffix} (${yearNum})`;
-      if (!usedAchievementTitles.has(candidateTitle.toLowerCase())) {
-        title = candidateTitle;
-        usedAchievementTitles.add(candidateTitle.toLowerCase());
-        break;
+    if (isRecognizable) {
+      const icon = spec.recognizableIcons[(itemSeed + i) % spec.recognizableIcons.length];
+      const baseOrg = spec.recognizableOrgs[(itemSeed + i * 3) % spec.recognizableOrgs.length];
+      const org = companyTag && i === 0 ? `${baseOrg} · ${companyTag}` : baseOrg;
+
+      let title = '';
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const baseAward =
+          spec.recognizableAwards[(itemSeed + i + attempt) % spec.recognizableAwards.length];
+        const track =
+          RECOGNIZABLE_TRACKS[(itemSeed + attempt * 3 + i) % RECOGNIZABLE_TRACKS.length];
+        const focusTopic =
+          personalTopics[(itemSeed + attempt + i) % personalTopics.length] || topic;
+        const candidateTitle =
+          attempt === 0
+            ? baseAward
+            : attempt < 12
+            ? `${baseAward} — ${focusTopic}`
+            : `${focusTopic} ${track} (${year})`;
+
+        if (!usedAchievementTitles.has(candidateTitle.toLowerCase())) {
+          title = candidateTitle;
+          usedAchievementTitles.add(candidateTitle.toLowerCase());
+          break;
+        }
       }
-    }
-    if (!title) {
-      title = `${topic} ${spec.suffixes[i % spec.suffixes.length]} — ${authorName.split(' ')[0]}`;
-      usedAchievementTitles.add(title.toLowerCase());
-    }
+      if (!title) {
+        title = `${topic} ${RECOGNIZABLE_TRACKS[i % RECOGNIZABLE_TRACKS.length]} · ${firstName}`;
+        usedAchievementTitles.add(title.toLowerCase());
+      }
 
-    const impactMetric = 18 + ((itemSeed * 7) % 74);
-    const descTemplates = [
-      `Recognized by ${org} for advancing ${topic.toLowerCase()}${companyTag ? ` at ${companyTag}` : ''}, lifting benchmark reliability by ${impactMetric}% in peer evaluations.`,
-      `Awarded for original methodology in ${topic.toLowerCase()}, adopted across ${3 + (itemSeed % 14)} collaborative engineering teams and published in ${year}.`,
-      `Selected from global nominees for pioneering ${topic.toLowerCase()} workflows${companyTag ? ` with ${companyTag}` : ''}, setting a new reproducibility standard.`,
-      `Cited by ${org} for technical breakthroughs in ${topic.toLowerCase()} that cut real-world iteration overhead by ${impactMetric}%.`,
-      `Honored for open-specification contributions to ${topic.toLowerCase()} and mentoring emerging specialists across ${memberContext?.location || 'international hubs'}.`,
-      `Distinguished for field-tested ${topic.toLowerCase()} architecture delivering verifiable gains across production deployments in ${year}.`,
-    ];
-    let description = descTemplates[(itemSeed + i) % descTemplates.length];
-    if (usedAchievementDescriptions.has(description.toLowerCase())) {
-      description = `${description} Lead contributor: ${authorName}.`;
-    }
-    usedAchievementDescriptions.add(description.toLowerCase());
+      const impact =
+        spec.recognizableImpacts[(itemSeed + i * 2) % spec.recognizableImpacts.length];
+      const descTemplates = [
+        `Recognized by ${baseOrg} (${year}) for ${impact}, with a focus on ${topic.toLowerCase()}.`,
+        `Honored in ${year} for ${impact}${loc ? ` while collaborating with peers in ${loc}` : ''}.`,
+        `Awarded ${title} in ${year} after ${impact}.`,
+      ];
+      let description = descTemplates[(itemSeed + i) % descTemplates.length];
+      if (usedAchievementDescriptions.has(description.toLowerCase())) {
+        description = `${description} Selected from an international review panel in ${year}.`;
+      }
+      usedAchievementDescriptions.add(description.toLowerCase());
 
-    result.push({ icon, title, org, year, description });
+      result.push({ icon, title, org, year, description });
+    } else {
+      const icon = spec.icons[(itemSeed + i) % spec.icons.length];
+      const org = spec.orgs[(itemSeed + i * 3) % spec.orgs.length];
+
+      let title = '';
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const adj = spec.adjectives[(itemSeed + i + attempt) % spec.adjectives.length];
+        const noun = spec.nouns[(itemSeed + i * 2 + attempt * 3) % spec.nouns.length];
+        const mod =
+          EXTRA_FLAVOR_MODIFIERS[(itemSeed + attempt * 5 + i) % EXTRA_FLAVOR_MODIFIERS.length];
+        const candidateTitle =
+          attempt === 0
+            ? `${adj} ${noun}`
+            : attempt === 1
+            ? `${mod} ${noun}`
+            : attempt < 12
+            ? `${adj} ${mod} ${noun}`
+            : `${mod} ${topic} ${noun.split(' ').slice(-1)[0]}`;
+
+        if (!usedAchievementTitles.has(candidateTitle.toLowerCase())) {
+          title = candidateTitle;
+          usedAchievementTitles.add(candidateTitle.toLowerCase());
+          break;
+        }
+      }
+      if (!title) {
+        title = `${firstName}'s ${spec.adjectives[i % spec.adjectives.length]} ${spec.nouns[i % spec.nouns.length]}`;
+        usedAchievementTitles.add(title.toLowerCase());
+      }
+
+      const verb = spec.verbs[(itemSeed + i) % spec.verbs.length];
+      const setting = spec.settings[(itemSeed + i * 2) % spec.settings.length];
+      const hours = 3 + ((itemSeed + i * 5) % 14);
+      const cost = 7 + ((itemSeed + i * 3) % 24);
+
+      const descTemplates = [
+        `${verb} a ${title.toLowerCase()} in ${hours} hours for about $${cost}, ${setting}.`,
+        `Spent a quiet weekend experimenting with ${topic.toLowerCase()}—${verb.toLowerCase()} this tiny build ${setting}.`,
+        `A $${cost} tinkering project inspired by ${topic.toLowerCase()}${loc ? ` around ${loc}` : ''}: ${verb.toLowerCase()} it ${setting}.`,
+        `Started as a ${hours}-hour curiosity about ${topic.toLowerCase()} and ended up as a quirky desk staple ${setting}.`,
+      ];
+      let description = descTemplates[(itemSeed + i) % descTemplates.length];
+      if (usedAchievementDescriptions.has(description.toLowerCase())) {
+        description = `${description} Still running smoothly since ${year}.`;
+      }
+      usedAchievementDescriptions.add(description.toLowerCase());
+
+      result.push({ icon, title, org, year, description });
+    }
   }
 
-  assignedAchievementsByPerson.set(cKey, result);
-  return result;
+  const sortedResult = sortMemberAchievementsDesc(result);
+  assignedAchievementsByPerson.set(cKey, sortedResult);
+  return sortedResult;
 }
 
 export interface MemberProfileContext {
@@ -1378,22 +1948,190 @@ export function getUniqueCoverUrl(personName: string): string {
 
 const ALMA_MATER_POOL = [
   'MIT CSAIL Alum',
-  'Stanford AI Lab Alum',
   'UC Berkeley EECS Alum',
   'CMU Robotics Alum',
-  'ETH Zürich Alum',
   'Caltech Alum',
-  'Oxford Computing Alum',
-  'Cambridge Lab Alum',
   'Harvard SEAS Alum',
   'Princeton CS Alum',
-  'Cornell Tech Alum',
-  'University of Tokyo Alum',
   'EPFL Lausanne Alum',
-  'Imperial College Alum',
   'University of Toronto Alum',
   'Columbia Engineering Alum',
+  'TU Munich Alum',
+  'KTH Stockholm Alum',
+  'NUS Singapore Alum',
+  'KAIST Daejeon Alum',
+  'McGill University Alum',
+  'University of Edinburgh Alum',
+  'Politecnico di Milano Alum',
+  'University of Washington Alum',
+  'UT Austin ECE Alum',
+  'UCLA Samueli Alum',
+  'UIUC Grainger Alum',
+  'Brown University Alum',
+  'Yale SEAS Alum',
+  'NYU Courant Alum',
+  'Duke Pratt Alum',
+  'Rice University Alum',
+  'University of Melbourne Alum',
+  'University of Sydney Alum',
+  'Aalto University Helsinki Alum',
+  'Chalmers Gothenburg Alum',
+  'KU Leuven Alum',
+  'RWTH Aachen Alum',
+  'Tsinghua University Alum',
+  'HKUST Engineering Alum',
+  'Technion Haifa Alum',
+  'University of Copenhagen Alum',
+  'University of British Columbia Alum',
+  'University of Amsterdam Alum',
+  'University of Vienna Alum',
+  'Sorbonne Université Alum',
+  'Ecole Polytechnique Alum',
+  'University of Bristol Alum',
+  'University of Manchester Alum',
+  'Universidad de Buenos Aires Alum',
+  'University of Cape Town Alum',
 ];
+
+const DIVERSE_WORKPLACES_POOL = [
+  'DeepMind Systems & Intelligence Lab',
+  'Anthropic Frontier Alignment Core',
+  'OpenAI Supercomputing Group',
+  'NVIDIA Applied Kernel Research',
+  'Apple Neural Systems Studio',
+  'CERN High-Throughput Computing Lab',
+  'Max Planck Intelligent Systems',
+  'Meta Fundamental AI Research',
+  'Jane Street Low-Latency Core',
+  'Palantir Foundry Systems',
+  'Microsoft Quantum Systems Lab',
+  'Bell Labs Optical Research',
+  'Stripe Distributed Ledger Group',
+  'Cloudflare Edge Cryptography',
+  'Databricks Photon Engine Team',
+  'Figma Spatial Canvas Core',
+  'Linear Sync Architecture Lab',
+  'Vercel Edge Runtime Collective',
+  'Hugging Face Open Models Team',
+  'Scale Frontier Evaluation Lab',
+  'Waymo Perception & Planning',
+  'Anduril Lattice Autonomy Core',
+  'Rocket Lab Avionics Studio',
+  'Relativity Additive Propulsion',
+  'Northvolt Cell Chemistry Lab',
+  'Form Energy Iron-Air Systems',
+  'Rivian Embedded Firmware Core',
+  'Boston Dynamics Locomotion Lab',
+  'Figure Embodied Controls Group',
+  'Mistral Inference Systems Paris',
+  'Cohere Multilingual Modeling',
+  'Runway Generative Video Lab',
+  'ElevenLabs Acoustic Synthesis',
+  'Teenage Engineering Hardware Lab',
+  'Ableton Audio Engine Berlin',
+  'Valve Graphics & Proton Group',
+  'Epic Unreal Geometry Core',
+  'Pixar RenderMan Research',
+  'Weta Digital Simulation Lab',
+  'Arc Institute Genomics Core',
+  'Ginkgo Foundry Automation',
+  'Isomorphic Protein Dynamics',
+  'PsiQuantum Photonic Architecture',
+  'Quantinuum Trapped-Ion Systems',
+  'Planet Labs Orbital Imaging',
+];
+
+const DIVERSE_STATUS_POOL: Array<{ status: 'online' | 'away' | 'offline'; label: string }> = [
+  { status: 'online', label: 'Online' },
+  { status: 'online', label: 'Building' },
+  { status: 'online', label: 'In Deep Work' },
+  { status: 'online', label: 'Pair Coding' },
+  { status: 'online', label: 'Shipping' },
+  { status: 'online', label: 'Lab Bench' },
+  { status: 'online', label: 'Open to Chat' },
+  { status: 'online', label: 'Reviewing PRs' },
+  { status: 'away', label: 'Away' },
+  { status: 'away', label: 'Focus Mode' },
+  { status: 'away', label: 'Coffee Break' },
+  { status: 'away', label: 'Active 7m ago' },
+  { status: 'away', label: 'Active 14m ago' },
+  { status: 'away', label: 'Reading Papers' },
+  { status: 'away', label: 'In Workshop' },
+  { status: 'away', label: 'Do Not Disturb' },
+  { status: 'offline', label: 'Offline' },
+  { status: 'offline', label: 'Active 32m ago' },
+  { status: 'offline', label: 'Active 1h ago' },
+  { status: 'offline', label: 'Heads Down' },
+];
+
+const assignedOrgPairByPerson = new Map<string, { workplace: string; almaMater: string }>();
+const usedWorkplaces = new Set<string>();
+const usedInstitutions = new Set<string>();
+const assignedStatusByPerson = new Map<string, { status: 'online' | 'away' | 'offline'; label: string }>();
+
+// Pre-register static profiles' workplaces, institutions, and statuses
+for (const profile of Object.values(MEMBER_PROFILES)) {
+  const cKey = canonicalizeProfilePersonKey(profile.name);
+  const [wp, inst] = profile.organization.split('•').map((s) => s.trim());
+  if (wp) usedWorkplaces.add(wp.toLowerCase());
+  if (inst) usedInstitutions.add(inst.toLowerCase());
+  assignedOrgPairByPerson.set(cKey, { workplace: wp || profile.organization, almaMater: inst || '' });
+  if (profile.status && profile.statusLabel) {
+    assignedStatusByPerson.set(cKey, { status: profile.status, label: profile.statusLabel });
+  }
+}
+
+function allocateUniqueOrgPair(
+  personKey: string,
+  absHash: number,
+  preferredCompany?: string,
+  preferredAlma?: string
+): { workplace: string; almaMater: string } {
+  const existing = assignedOrgPairByPerson.get(personKey);
+  if (existing) return existing;
+
+  let workplace = preferredCompany?.trim() || '';
+  if (!workplace || usedWorkplaces.has(workplace.toLowerCase())) {
+    const startW = absHash % DIVERSE_WORKPLACES_POOL.length;
+    let found = '';
+    for (let offset = 0; offset < DIVERSE_WORKPLACES_POOL.length; offset++) {
+      const cand = DIVERSE_WORKPLACES_POOL[(startW + offset) % DIVERSE_WORKPLACES_POOL.length];
+      if (!usedWorkplaces.has(cand.toLowerCase())) {
+        found = cand;
+        break;
+      }
+    }
+    workplace = found || (preferredCompany?.trim() ? `${preferredCompany.trim()} (${(absHash % 9) + 2}F Lab)` : DIVERSE_WORKPLACES_POOL[startW]);
+  }
+  usedWorkplaces.add(workplace.toLowerCase());
+
+  let almaMater = preferredAlma?.trim() || '';
+  if (!almaMater || usedInstitutions.has(almaMater.toLowerCase())) {
+    const startA = (absHash * 7 + 3) % ALMA_MATER_POOL.length;
+    let foundAlma = '';
+    for (let offset = 0; offset < ALMA_MATER_POOL.length; offset++) {
+      const cand = ALMA_MATER_POOL[(startA + offset) % ALMA_MATER_POOL.length];
+      if (!usedInstitutions.has(cand.toLowerCase())) {
+        foundAlma = cand;
+        break;
+      }
+    }
+    almaMater = foundAlma || ALMA_MATER_POOL[startA];
+  }
+  usedInstitutions.add(almaMater.toLowerCase());
+
+  const pair = { workplace, almaMater };
+  assignedOrgPairByPerson.set(personKey, pair);
+  return pair;
+}
+
+function allocateProfileStatus(personKey: string, absHash: number) {
+  const existing = assignedStatusByPerson.get(personKey);
+  if (existing) return existing;
+  const picked = DIVERSE_STATUS_POOL[(absHash * 5 + 3) % DIVERSE_STATUS_POOL.length];
+  assignedStatusByPerson.set(personKey, picked);
+  return picked;
+}
 
 function allocateUniqueMetrics(personKey: string, absHash: number) {
   const existing = assignedMetricsByPerson.get(personKey);
@@ -1463,8 +2201,9 @@ function allocateUniqueCounts(personKey: string, absHash: number) {
 
 /**
  * Returns member profile or generates a realistic, complete, strictly non-overlapping profile
- * matching Jennies Vance's structure. Guarantees every distinct person has a unique avatar,
- * cover banner, achievements, descriptions, metrics, handle, email, safety number, and stats.
+ * matching Jennies Vance's structure. Guarantees exact avatar fidelity when clicked, plus
+ * diverse status, unique workplace/institution, cover banner, quirky weekend builds (2-5),
+ * metrics, handle, email, safety number, and stats.
  */
 export function getMemberProfile(
   authorId: string,
@@ -1478,62 +2217,6 @@ export function getMemberProfile(
 
   const cleanUsername = `@${canonicalKey.replace(/[^a-z0-9]/g, '')}`;
   const cleanSlug = canonicalKey.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  const companySource = memberContext?.company || authorHeadline || 'Cronium Network';
-  const cleanOrgSlug =
-    companySource
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, '')
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .join('') || 'cronium';
-
-  const orgDomains = ['network', 'io', 'ai', 'org', 'dev', 'systems', 'tech', 'research'];
-  const domainExt = orgDomains[absHash % orgDomains.length];
-  const emailLocal = canonicalKey.replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
-  const uniqueEmail = `${emailLocal || 'member'}@${cleanOrgSlug}.${domainExt}`;
-
-  const DIVERSE_ORGANIZATIONS = [
-    'DeepMind Systems & Intelligence Lab',
-    'Stanford Artificial Intelligence Laboratory (SAIL)',
-    'MIT Computer Science & Artificial Intelligence Lab (CSAIL)',
-    'Berkeley AI Research (BAIR) Lab',
-    'Anthropic Frontier Alignment & Safety Core',
-    'OpenAI Supercomputing Architecture Group',
-    'Carnegie Mellon Robotics & Vision Institute',
-    'NVIDIA Applied Deep Learning Research',
-    'Apple Machine Learning & Neural Systems',
-    'CERN Advanced Computing Laboratory',
-    'Harvard Biodesign & Neural Systems Lab',
-    'Oxford Quantum & Information Institute',
-    'ETH Zürich Distributed Systems Core',
-    'Max Planck Institute for Intelligent Systems',
-    'Princeton Computational Neuroscience Group',
-    'Caltech Space Structures & Autonomous Systems',
-    'Cornell Tech Urban Systems Initiative',
-    'Cambridge Computer Laboratory & Systems Research',
-    'Meta Fundamental AI Research (FAIR)',
-    'Google DeepMind Autonomous Agents Core',
-    'Jane Street High-Performance Systems Core',
-    'Palantir Foundry Systems Architecture',
-    'JAXA Space Robotics & Quantum Aeronautics',
-    'Microsoft Research Quantum Systems Lab',
-    'Bell Labs Advanced Communications Institute',
-  ];
-
-  const almaMater = ALMA_MATER_POOL[absHash % ALMA_MATER_POOL.length];
-
-  let defaultOrg = '';
-  if (memberContext?.company) {
-    defaultOrg = `${memberContext.company} • ${almaMater}`;
-  } else if (authorHeadline && (authorHeadline.includes('@') || authorHeadline.includes(' at '))) {
-    const orgPart = authorHeadline.includes('@')
-      ? authorHeadline.split('@')[1].split('•')[0].trim()
-      : authorHeadline.split(' at ')[1].split('•')[0].trim();
-    defaultOrg = `${orgPart} • ${almaMater}`;
-  } else {
-    defaultOrg = `${DIVERSE_ORGANIZATIONS[absHash % DIVERSE_ORGANIZATIONS.length]} • ${almaMater}`;
-  }
 
   const defaultSafety = allocateUniqueSafetyNumber(canonicalKey, absHash);
   const { communitiesCount: commsCount, connectionsCount: connCount } = allocateUniqueCounts(
@@ -1549,11 +2232,14 @@ export function getMemberProfile(
       (p) => canonicalizeProfilePersonKey(p.name) === canonicalKey
     );
 
-  // Always resolve through the global collision-free portrait registry so two people NEVER share a face
-  const resolvedAvatar = resolveGenderMatchedAvatar(
-    authorName || existing?.name || '',
-    authorAvatar || existing?.avatar
-  );
+  // CRITICAL: Preserve the EXACT avatar shown before clicking whenever a non-empty authorAvatar is passed
+  const trimmedAvatar = (authorAvatar || '').trim();
+  const resolvedAvatar =
+    trimmedAvatar.length > 0
+      ? trimmedAvatar
+      : existing?.avatar || resolveGenderMatchedAvatar(authorName || existing?.name || '', '');
+
+  const allocatedStatus = allocateProfileStatus(canonicalKey, absHash);
 
   // Build exact title matching what the user saw in the Members card before clicking
   const memberDirectoryTitle =
@@ -1564,21 +2250,19 @@ export function getMemberProfile(
   if (existing) {
     const hasDirectoryContext = Boolean(memberContext?.company || memberContext?.role || memberContext?.bio);
     const displayName = authorName || existing.name;
-    const enrichedAchievements = existing.achievements.map((item, idx) => {
-      if (item.description && item.description.trim().length > 0) return item;
-      const templates = [
-        `Awarded to ${displayName} by ${item.org} (${item.year}) for "${item.title}", advancing measurable engineering benchmarks.`,
-        `Conferred by ${item.org} in ${item.year} recognizing ${displayName}'s peer-reviewed work on "${item.title}".`,
-        `Verified ${item.year} distinction from ${item.org} honoring ${displayName}'s leadership in "${item.title}".`,
-        `Issued by ${item.org} (${item.year}) to highlight ${displayName}'s original technical contributions toward "${item.title}".`,
-        `Peer-audited ${item.year} credential from ${item.org} citing ${displayName}'s breakthrough execution on "${item.title}".`,
-        `Selected by ${item.org} in ${item.year} for ${displayName}'s open-specification impact on "${item.title}".`,
-      ];
-      return {
-        ...item,
-        description: templates[(absHash + idx) % templates.length],
-      };
-    });
+    const companySource = memberContext?.company || existing.organization.split('•')[0].trim();
+    const cleanOrgSlug =
+      companySource
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, '')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .join('') || 'cronium';
+    const orgDomains = ['network', 'io', 'ai', 'org', 'dev', 'systems', 'tech', 'research'];
+    const emailLocal = canonicalKey.replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+    const uniqueEmail = `${emailLocal || 'member'}@${cleanOrgSlug}.${orgDomains[absHash % orgDomains.length]}`;
+
     return {
       ...existing,
       avatar: resolvedAvatar,
@@ -1594,55 +2278,105 @@ export function getMemberProfile(
           ? `${memberContext.company} • ${
               existing.organization.includes('•')
                 ? existing.organization.split('•').slice(1).join('•').trim()
-                : almaMater
+                : allocateUniqueOrgPair(canonicalKey, absHash).almaMater
             }`
-          : existing.organization || defaultOrg,
+          : existing.organization,
       email: hasDirectoryContext && memberContext?.company ? uniqueEmail : existing.email || uniqueEmail,
       linkedinUrl: memberContext?.linkedinUrl || existing.linkedinUrl || `linkedin.com/in/${cleanSlug}`,
       githubUrl: memberContext?.githubUrl || existing.githubUrl || `github.com/${cleanUsername.slice(1)}`,
       safetyNumber: existing.safetyNumber || defaultSafety,
       hardwareStatus: existing.hardwareStatus || 'Hardware Enclave • Secure Element Active',
       metrics: existing.metrics || dynamicMetrics,
-      achievements: enrichedAchievements,
+      achievements: existing.achievements,
       recentTopics:
         memberContext?.skills && memberContext.skills.length > 0
           ? memberContext.skills
           : existing.recentTopics,
+      status: existing.status || allocatedStatus.status,
+      statusLabel: existing.statusLabel || allocatedStatus.label,
     };
   }
 
-  // Generate 3 to 6 globally unique, domain-tailored achievements for this author
+  // Enrich from uniqueServerRoster so every server member & connection gets an unparalleled, bespoke profile
+  const rosterMeta = findRosterMemberByName(authorName);
+  const mergedContext: MemberProfileContext = {
+    role: memberContext?.role || rosterMeta?.role,
+    company: memberContext?.company || rosterMeta?.company,
+    bio: memberContext?.bio || rosterMeta?.bio,
+    location: memberContext?.location || rosterMeta?.location,
+    linkedinUrl: memberContext?.linkedinUrl || rosterMeta?.linkedinUrl,
+    githubUrl: memberContext?.githubUrl || rosterMeta?.githubUrl,
+    skills:
+      memberContext?.skills && memberContext.skills.length > 0
+        ? memberContext.skills
+        : rosterMeta?.skills,
+  };
+
+  let headlineCompany = '';
+  if (authorHeadline && (authorHeadline.includes('@') || authorHeadline.includes(' at '))) {
+    headlineCompany = authorHeadline.includes('@')
+      ? authorHeadline.split('@')[1].split('•')[0].trim()
+      : authorHeadline.split(' at ')[1].split('•')[0].trim();
+  }
+
+  const { workplace, almaMater } = allocateUniqueOrgPair(
+    canonicalKey,
+    absHash,
+    mergedContext.company || headlineCompany,
+    rosterMeta?.almaMater
+  );
+  const resolvedOrg = `${workplace} • ${almaMater}`;
+
+  const cleanOrgSlug =
+    workplace
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, '')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .join('') || 'cronium';
+  const orgDomains = ['network', 'io', 'ai', 'org', 'dev', 'systems', 'tech', 'research'];
+  const emailLocal = canonicalKey.replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+  const uniqueEmail = `${emailLocal || 'member'}@${cleanOrgSlug}.${orgDomains[absHash % orgDomains.length]}`;
+
+  // Generate 2 to 5 globally unique quirky weekend builds & personal experiments
   const generatedAchievements = generateUniqueAchievementsForAuthor(
     authorName,
-    authorHeadline,
+    authorHeadline || rosterMeta?.headline || '',
     absHash,
-    memberContext
+    { ...mergedContext, company: workplace }
   );
 
   const achCount = generatedAchievements.length;
-  const levelNum =
-    achCount === 6
-      ? 64 + (absHash % 4)
-      : achCount === 5
-      ? 54 + (absHash % 4)
-      : achCount === 4
-      ? 44 + (absHash % 4)
-      : 36 + (absHash % 4);
+  const levelNum = 38 + achCount * 4 + (absHash % 4);
 
   const calculatedRank =
-    levelNum >= 60
+    levelNum >= 56
       ? 'Mythic II'
       : levelNum >= 50
       ? 'Legend II'
-      : levelNum >= 40
-      ? 'Master III'
-      : 'Adept I';
+      : levelNum >= 44
+      ? 'Master I'
+      : 'Master III';
+
+  const hardwareEnclaves = [
+    'Vault Active • 256-bit AES Hardware Enclave',
+    'Verified Enclave • FIDO2 Biometric Key',
+    'Vault Active • Quantum-Resistant Lattice Key',
+    'Hardware Enclave • Secure Element Active',
+    'Verified Enclave • Hardware-Attested Passkey',
+  ];
+
+  const resolvedTitle =
+    mergedContext.role
+      ? `${mergedContext.role} • ${workplace}`
+      : memberDirectoryTitle || `${authorName.split(' ')[0]}'s Applied Craft • ${workplace}`;
 
   const distinctBio =
-    memberContext?.bio ||
+    mergedContext.bio ||
     (authorHeadline
-      ? `Focused on ${authorHeadline.toLowerCase()} with an emphasis on verifiable engineering, collaborative benchmarks, and open technical dialogue.`
-      : `${authorName} collaborates across Cronium research channels on applied engineering, verifiable workflows, and peer-reviewed architecture.`);
+      ? `Working on ${authorHeadline.toLowerCase()} at ${workplace} with a soft spot for tiny weekend hardware builds and open field notes.`
+      : `${authorName} builds thoughtful systems at ${workplace} and trades quirky weekend prototypes across Cronium communities.`);
 
   return {
     id: authorId,
@@ -1650,15 +2384,15 @@ export function getMemberProfile(
     username: cleanUsername,
     avatar: resolvedAvatar,
     coverUrl: getUniqueCoverUrl(authorName),
-    badge: 'Verified Senior Member',
-    title: memberDirectoryTitle || `${authorName.split(' ')[0]}'s Systems & Research Practice`,
+    badge: rosterMeta?.badge || 'Distinguished Fellow',
+    title: resolvedTitle,
     bio: distinctBio,
-    organization: defaultOrg,
+    organization: resolvedOrg,
     email: uniqueEmail,
-    linkedinUrl: memberContext?.linkedinUrl || `linkedin.com/in/${cleanSlug}`,
-    githubUrl: memberContext?.githubUrl || `github.com/${cleanUsername.slice(1)}`,
-    safetyNumber: defaultSafety,
-    hardwareStatus: 'Hardware Enclave • Secure Element Active',
+    linkedinUrl: mergedContext.linkedinUrl || `linkedin.com/in/${cleanSlug}`,
+    githubUrl: mergedContext.githubUrl || `github.com/${cleanUsername.slice(1)}`,
+    safetyNumber: rosterMeta?.safetyNumber || defaultSafety,
+    hardwareStatus: hardwareEnclaves[absHash % hardwareEnclaves.length],
     communitiesCount: commsCount,
     connectionsCount: connCount,
     brandStatus: {
@@ -1671,8 +2405,10 @@ export function getMemberProfile(
     metrics: dynamicMetrics,
     achievements: generatedAchievements,
     recentTopics:
-      memberContext?.skills && memberContext.skills.length > 0
-        ? memberContext.skills
-        : ['Systems', 'Engineering', 'Architecture', 'Research'],
+      mergedContext.skills && mergedContext.skills.length > 0
+        ? mergedContext.skills
+        : ['Systems', 'SideBuilds', 'Craft', 'Research'],
+    status: allocatedStatus.status,
+    statusLabel: allocatedStatus.label,
   };
 }

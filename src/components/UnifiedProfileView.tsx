@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
-  ChevronLeft,
   Check,
   UserPlus,
   MessageSquare,
@@ -17,7 +16,6 @@ import {
   ChevronDown,
   ChevronUp,
   CheckCircle2,
-  QrCode,
   Share2,
 } from 'lucide-react';
 import { Post } from '../types/social';
@@ -31,6 +29,7 @@ import { getProfileBadgeStyle } from '../utils/profileBadge';
 import { ProfileQrModal } from './ProfileQrModal';
 import { getMemberProfile, MemberProfileDetail } from '../data/mockMemberProfiles';
 import { getUserPosts } from '../data/userPostsData';
+import { TapButton } from '../utils/mobileTap';
 
 export interface UnifiedProfileAchievement {
   id?: string;
@@ -54,6 +53,7 @@ export interface UnifiedProfileData {
   linkedinUrl: string;
   githubUrl: string;
   status?: 'online' | 'away' | 'offline';
+  statusLabel?: string;
   communitiesCount: number;
   connectionsCount: number;
   achievementsCount?: number;
@@ -170,7 +170,8 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
     : `@${profile.username}`;
   const statusValue = profile.status || 'online';
   const statusLabel =
-    statusValue === 'online' ? 'Online' : statusValue === 'away' ? 'Away' : 'Offline';
+    profile.statusLabel ||
+    (statusValue === 'online' ? 'Online' : statusValue === 'away' ? 'Away' : 'Offline');
   const statusDotClass =
     statusValue === 'online'
       ? 'bg-[#10B981]'
@@ -200,11 +201,11 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[468px] sm:max-w-[480px] h-full max-h-[92vh] sm:h-[804px] sm:max-h-[804px] bg-[#F8FAFC] dark:bg-slate-950 rounded-[28px] sm:rounded-[32px] shadow-2xl overflow-hidden border border-slate-200/90 dark:border-slate-800 flex flex-col text-left animate-in zoom-in-95 duration-200"
+        className="w-full max-w-[min(calc(100vw-1.5rem),436px)] h-full max-h-[92vh] sm:h-[min(88vh,868px)] sm:max-h-[868px] bg-white dark:bg-slate-950 rounded-[28px] sm:rounded-[34px] shadow-2xl overflow-hidden border border-slate-200/90 dark:border-slate-800 flex flex-col text-left animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Scrollable Profile Container matching Jennies Vance ProfileScreen structure */}
-        <div className="overflow-y-auto flex-1 min-h-0">
+        <div className="overflow-y-auto flex-1 min-h-0 bg-white dark:bg-slate-950">
           {/* Full-Bleed Architectural Cover Banner */}
           <div className="relative w-full h-[176px] sm:h-[186px] bg-slate-900 overflow-hidden shrink-0 group">
             <img
@@ -216,22 +217,10 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
             {/* Subtle depth gradient for floating button legibility */}
             <div className="absolute inset-0 bg-gradient-to-b from-slate-900/20 via-transparent to-slate-950/25 pointer-events-none" />
 
-            {/* Floating Top-Left Frosted White Back Button */}
-            <button
-              type="button"
-              onClick={onClose}
-              className="absolute left-4 top-4 z-20 w-9 h-9 rounded-full bg-white/80 hover:bg-white dark:bg-slate-900/75 dark:hover:bg-slate-900 backdrop-blur-md text-slate-900 dark:text-white flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer"
-              title="Back"
-              aria-label="Go back"
-            >
-              <ChevronLeft className="w-5 h-5 stroke-[2.2] -ml-0.5" />
-            </button>
-
             {/* Floating Top-Right Frosted Circular Share & Close Controls */}
             <div className="absolute right-4 top-4 z-20 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleShareProfile}
+              <TapButton
+                onAction={handleShareProfile}
                 className="w-9 h-9 rounded-full bg-slate-700/65 hover:bg-slate-800/85 backdrop-blur-md text-white flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer"
                 title="Copy profile link"
                 aria-label="Copy profile link"
@@ -241,22 +230,21 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
                 ) : (
                   <Share2 className="w-[17px] h-[17px] stroke-[2]" />
                 )}
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
+              </TapButton>
+              <TapButton
+                onAction={onClose}
                 className="w-9 h-9 rounded-full bg-slate-700/65 hover:bg-slate-800/85 backdrop-blur-md text-white flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer"
                 title="Close profile"
                 aria-label="Close profile"
               >
                 <X className="w-[18px] h-[18px] stroke-[2.1]" />
-              </button>
+              </TapButton>
             </div>
           </div>
 
           {/* Overlapping Curved White Hero Surface */}
-          <div className="relative z-10 -mt-5 rounded-t-[24px] bg-white dark:bg-slate-900 border-b border-slate-100/90 dark:border-slate-800/80 shrink-0">
-            <div className="px-5 pt-0 pb-5 text-left">
+          <div className="relative z-10 -mt-5 rounded-t-[24px] bg-white dark:bg-slate-900 dark:border-b dark:border-slate-800/80 shrink-0">
+            <div className="px-5 pt-0 pb-3 text-left">
               {/* Avatar + Right Action Pills */}
               <div className="flex items-start justify-between gap-2.5">
                 <div className="relative -mt-[46px] z-20 shrink-0">
@@ -473,16 +461,16 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
           </div>
 
           {/* Lower Card Stack with Vertically Aligned Left-Column Icons */}
-          <div className="px-2 pt-4 pb-6 space-y-4 text-left">
-            {/* Section 1: Identity & Credentials */}
+          <div className="px-2 pt-2.5 pb-6 space-y-4 text-left bg-white dark:bg-slate-950">
+            {/* Section 1: Verified Links */}
             <div className="px-[11px] py-4 rounded-[22px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-[#F2EFFF] dark:bg-indigo-950/70 text-[#5B35F8] dark:text-[#818CF8] flex items-center justify-center shrink-0">
                     <Building2 className="w-5 h-5" />
                   </div>
-                  <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider truncate">
-                    Identity &amp; Credentials
+                  <span className="text-[15px] font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                    Verified Links
                   </span>
                 </div>
               </div>
@@ -598,7 +586,7 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
               </div>
             </div>
 
-            {/* Section 2: Key Achievements (Exact Jennies Vance card style & aligned left icons) */}
+            {/* Section 2: Talent Showcase (Exact Jennies Vance card style & aligned left icons) */}
             {profile.achievements.length > 0 && (
               <div
                 ref={achievementsSectionRef}
@@ -611,7 +599,7 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
                       <Trophy className="w-5 h-5" />
                     </div>
                     <h3 className="text-[15px] font-bold text-slate-900 dark:text-white truncate leading-tight">
-                      Key Achievements
+                      Talent Showcase
                     </h3>
                   </div>
                 </div>
@@ -644,12 +632,21 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
                   </div>
                 </div>
 
-                {/* Clean Hairline-Separated Honors List */}
+                {/* Clean Hairline-Separated Honors List (Descending Year Order) */}
                 <div className="divide-y divide-slate-100 dark:divide-slate-800 px-[11px]">
-                  {(showAllAchievements
-                    ? profile.achievements
-                    : profile.achievements.slice(0, 2)
-                  ).map((item, idx) => (
+                  {(() => {
+                    const sortedAchievements = [...profile.achievements]
+                      .map((item, idx) => {
+                        const matches = String(item.year || '').match(/\d{4}/g);
+                        const sortYear = matches && matches.length > 0
+                          ? Math.max(...matches.map((m) => parseInt(m, 10) || 0))
+                          : 0;
+                        return { item, idx, sortYear };
+                      })
+                      .sort((a, b) => (b.sortYear !== a.sortYear ? b.sortYear - a.sortYear : a.idx - b.idx))
+                      .map((entry) => entry.item);
+                    return (showAllAchievements ? sortedAchievements : sortedAchievements.slice(0, 2));
+                  })().map((item, idx) => (
                     <button
                       key={item.id || idx}
                       type="button"
@@ -744,7 +741,7 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
           }}
         >
           <div
-            className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-2xl border border-slate-200/80 dark:border-slate-800 text-left space-y-4"
+            className="w-full max-w-[min(calc(100vw-2rem),396px)] bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-2xl border border-slate-200/80 dark:border-slate-800 text-left space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -756,21 +753,21 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 text-[10px] font-bold mb-1">
                     Verified Honor
                   </span>
-                  <h3 className="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
+                  <h3 className="text-[15px] font-extrabold text-slate-900 dark:text-white leading-snug">
                     {selectedAchievement.title}
                   </h3>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedAchievement(null)}
+              <TapButton
+                onAction={() => setSelectedAchievement(null)}
                 className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl cursor-pointer"
+                aria-label="Close detail"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </TapButton>
             </div>
 
-            <div className="space-y-2.5 text-xs">
+            <div className="space-y-2.5 text-[13px]">
               <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
                 <span className="text-slate-500 dark:text-slate-400 font-medium">
                   Issuing Organization
@@ -790,13 +787,12 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setSelectedAchievement(null)}
-              className="w-full py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 rounded-xl transition-colors cursor-pointer"
+            <TapButton
+              onAction={() => setSelectedAchievement(null)}
+              className="w-full py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[13px] font-bold text-slate-700 dark:text-slate-200 rounded-xl transition-colors cursor-pointer"
             >
               Close
-            </button>
+            </TapButton>
           </div>
         </div>
       )}
@@ -834,6 +830,7 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
           connectionsCount={profile.connectionsCount}
           userPlan={userPlan}
           onUnlockPlan={onUnlockPlan}
+          isOwnProfile={isCurrentUserProfile}
           zIndexClass={zIndexClass === 'z-50' ? 'z-[60]' : 'z-[80]'}
           onOpenProfile={(person) => {
             const detail = getMemberProfile(person.id, person.name, person.avatar, person.headline, {
@@ -875,7 +872,8 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
           email: nestedConnectionProfile.email,
           linkedinUrl: nestedLinkedin,
           githubUrl: nestedGithub,
-          status: 'online',
+          status: nestedConnectionProfile.status || 'online',
+          statusLabel: nestedConnectionProfile.statusLabel,
           communitiesCount: nestedConnectionProfile.communitiesCount,
           connectionsCount: nestedConnectionProfile.connectionsCount,
           achievementsCount: nestedConnectionProfile.achievements?.length || 4,

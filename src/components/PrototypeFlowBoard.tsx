@@ -729,7 +729,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
               <span className="text-[8px] font-bold text-slate-900 dark:text-white">Edit Profile & Links</span>
               <span className="text-[6.5px] font-bold text-[#633BF5]">Save</span>
             </div>
-            {['Display Name', 'Headline & Bio', 'LinkedIn & GitHub', 'Key Achievements'].map((f) => (
+            {['Display Name', 'Headline & Bio', 'LinkedIn & GitHub', 'Talent Showcase'].map((f) => (
               <div key={f} className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[6.5px] text-slate-600 dark:text-slate-300">
                 {f}
               </div>
@@ -777,10 +777,10 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
               <div className="text-[6px] font-semibold text-[#633BF5]">Lead Architect @ Cerebras</div>
               <div className="text-[5.5px] text-slate-500">Cerebras Systems Core • MIT CSAIL Alum</div>
               <div className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 mt-1 text-[6px] text-slate-500">
-                Identity & Credentials · Verified
+                Verified Links · Verified
               </div>
               <div className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[6px] text-slate-500">
-                Key Achievements · Top 0.5%
+                Talent Showcase · Top 0.5%
               </div>
             </div>
           </div>

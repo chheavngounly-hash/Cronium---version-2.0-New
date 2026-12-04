@@ -13,22 +13,24 @@ export const IPhoneStatusBar: React.FC<IPhoneStatusBarProps> = ({
 }) => {
   return (
     <div
-      className={`h-10 px-6 flex items-center justify-between shrink-0 z-30 select-none ${
+      className={`h-11 px-7 flex items-center justify-between shrink-0 z-30 select-none ${
         overlay ? 'absolute top-0 inset-x-0 pointer-events-none' : ''
       } ${textClassName} ${bgClassName}`}
     >
       {/* Time: 9:41 */}
       <div className="w-16 flex items-center justify-start">
-        <span className="text-[13px] font-semibold tracking-tight font-sans">
+        <span className="text-[13.5px] font-semibold tracking-tight font-sans">
           9:41
         </span>
       </div>
 
-      {/* Dynamic Island: iPhone 17 Pro Pill */}
+      {/* Dynamic Island: iPhone 18 Pro Max Compact Pill */}
       <div className="flex-1 flex justify-center">
-        <div className="w-[108px] h-[28px] bg-black rounded-full flex items-center justify-between px-3 shadow-xs">
-          {/* Subtle camera lens & sensor indication */}
-          <div className="w-2.5 h-2.5 rounded-full bg-[#1A1A1A] ml-auto border border-[#262626]" />
+        <div className="w-[84px] h-[24px] bg-black rounded-full flex items-center justify-end px-2.5 shadow-xs ring-1 ring-white/[0.06]">
+          {/* Sapphire optical camera sensor */}
+          <div className="w-2.5 h-2.5 rounded-full bg-[#121622] border border-[#272D3D] flex items-center justify-center">
+            <div className="w-1 h-1 rounded-full bg-[#2B3E6B]/80" />
+          </div>
         </div>
       </div>
 

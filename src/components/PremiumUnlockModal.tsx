@@ -23,6 +23,11 @@ interface PremiumUnlockModalProps {
   currentPlan?: UserPlan;
   initialPlanTab?: 'free' | 'plus' | 'pro';
   zIndexClassName?: string;
+  bannerNotice?: {
+    title: string;
+    subtitle: string;
+    highlightPlan?: 'plus' | 'pro';
+  } | null;
 }
 
 export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
@@ -31,18 +36,26 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
   onUnlock,
   currentPlan = 'free',
   zIndexClassName = 'z-50',
+  bannerNotice = null,
 }) => {
   const [unlockedPlan, setUnlockedPlan] = useState<UserPlan | null>(null);
   const [showJobModal, setShowJobModal] = useState<boolean>(false);
   const [selectedJobRole, setSelectedJobRole] = useState<'ai_architect' | 'distributed_lead' | 'crypto_engineer'>('ai_architect');
   const [generatedJobPitch, setGeneratedJobPitch] = useState<string>('');
   const [isGeneratingJob, setIsGeneratingJob] = useState<boolean>(false);
+  const proCardRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
     if (isOpen) {
       setUnlockedPlan(null);
+      if (bannerNotice?.highlightPlan === 'pro') {
+        const timer = window.setTimeout(() => {
+          proCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+        return () => window.clearTimeout(timer);
+      }
     }
-  }, [isOpen, currentPlan]);
+  }, [isOpen, currentPlan, bannerNotice]);
 
   const [isRegeneratingAi, setIsRegeneratingAi] = useState(false);
   const [aiSummary, setAiSummary] = useState(
@@ -360,6 +373,22 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
 
             {/* Vertical Stacked Subscription Plan Cards */}
             <div className="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1 text-left relative z-10">
+              {bannerNotice && (
+                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#FAF5FF] via-[#EEF2FF] to-[#FAF5FF] dark:from-[#3C0366]/60 dark:via-[#1E1A4D]/60 dark:to-[#3C0366]/60 border border-[#C27AFF] dark:border-[#9810FA] shadow-xs flex items-start gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#9810FA] to-[#4F39F6] text-white flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4 fill-white" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold text-[#3C0366] dark:text-white leading-snug">
+                      {bannerNotice.title}
+                    </p>
+                    <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-snug mt-0.5">
+                      {bannerNotice.subtitle}
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {/* 1. Free tier Card */}
               <div
                 className={`p-4 rounded-3xl transition-all ${
@@ -483,8 +512,11 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
 
               {/* 3. Cronium Pro Card */}
               <div
+                ref={proCardRef}
                 className={`p-4 rounded-3xl transition-all ${
-                  currentPlan === 'pro'
+                  bannerNotice?.highlightPlan === 'pro'
+                    ? 'bg-gradient-to-br from-[#FAF5FF] to-[#EEF2FF] dark:from-[#3C0366]/60 dark:to-[#1E1A4D]/60 border-2 border-[#9810FA] dark:border-[#C27AFF] shadow-lg ring-2 ring-[#9810FA]/25'
+                    : currentPlan === 'pro'
                     ? 'bg-gradient-to-br from-[#FAF5FF] to-[#EEF2FF] dark:from-[#3C0366]/50 dark:to-[#1E1A4D]/50 border-2 border-[#AD46FF] dark:border-[#C27AFF] shadow-md'
                     : 'bg-gradient-to-br from-[#FAF5FF]/90 to-[#EEF2FF]/90 dark:from-[#3C0366]/40 dark:to-[#1E1A4D]/40 border-2 border-[#C27AFF] dark:border-[#9810FA] shadow-sm'
                 }`}

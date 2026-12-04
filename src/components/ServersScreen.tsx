@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import {
   Users,
   MessageSquare,
   ChevronRight,
   ArrowRight,
+  ArrowDown,
   Crown,
   Calendar,
   Sparkles,
@@ -49,6 +50,13 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const [showEventsModal, setShowEventsModal] = useState(false);
   const [selectedMemberForProfile, setSelectedMemberForProfile] = useState<ServerMember | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const directMessagesRef = useRef<HTMLDivElement | null>(null);
+  const [showJumpArrow, setShowJumpArrow] = useState(false);
+  const lastScrollTopRef = useRef<number>(0);
+  const hideArrowTimerRef = useRef<number | null>(null);
+  const programmaticScrollTimerRef = useRef<number | null>(null);
+  const isProgrammaticScrollRef = useRef<boolean>(false);
 
   // ONLY my joined servers should display on Servers & DMs
   const joinedCommunities = useMemo(
@@ -57,11 +65,109 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
   );
   const joinedCount = joinedCommunities.length;
 
+  const clearHideArrowTimer = useCallback(() => {
+    if (hideArrowTimerRef.current !== null) {
+      window.clearTimeout(hideArrowTimerRef.current);
+      hideArrowTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleHideArrow = useCallback(() => {
+    clearHideArrowTimer();
+    hideArrowTimerRef.current = window.setTimeout(() => {
+      setShowJumpArrow(false);
+      hideArrowTimerRef.current = null;
+    }, 1600);
+  }, [clearHideArrowTimer]);
+
+  const handleServersScroll = useCallback(() => {
+    const container = scrollContainerRef.current;
+    const dmSection = directMessagesRef.current;
+    if (!container || !dmSection) return;
+
+    const currentTop = container.scrollTop;
+    const moved = Math.abs(currentTop - lastScrollTopRef.current) >= 2;
+    lastScrollTopRef.current = currentTop;
+
+    if (isProgrammaticScrollRef.current) {
+      return;
+    }
+
+    const maxScroll = container.scrollHeight - container.clientHeight;
+    const canScroll = maxScroll > 24;
+    if (!canScroll) {
+      clearHideArrowTimer();
+      setShowJumpArrow(false);
+      return;
+    }
+
+    const containerRect = container.getBoundingClientRect();
+    const dmRect = dmSection.getBoundingClientRect();
+    const dmTopInViewport = dmRect.top - containerRect.top;
+    const reachedBottom = currentTop >= maxScroll - 24;
+    const reachedDmSection = dmTopInViewport <= Math.min(180, container.clientHeight * 0.36);
+
+    // Hide completely once at Direct Messages (no head-up arrow)
+    if (reachedDmSection || reachedBottom) {
+      clearHideArrowTimer();
+      setShowJumpArrow(false);
+      return;
+    }
+
+    // Only show temporarily while user actively scrolls up or down
+    if (moved) {
+      setShowJumpArrow(true);
+      scheduleHideArrow();
+    }
+  }, [clearHideArrowTimer, scheduleHideArrow]);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (container) {
+      lastScrollTopRef.current = container.scrollTop;
+    }
+    return () => {
+      clearHideArrowTimer();
+      if (programmaticScrollTimerRef.current !== null) {
+        window.clearTimeout(programmaticScrollTimerRef.current);
+        programmaticScrollTimerRef.current = null;
+      }
+    };
+  }, [clearHideArrowTimer]);
+
+  const handleJumpToDirectMessages = () => {
+    const container = scrollContainerRef.current;
+    const dmSection = directMessagesRef.current;
+    if (!container || !dmSection) return;
+
+    clearHideArrowTimer();
+    setShowJumpArrow(false);
+    isProgrammaticScrollRef.current = true;
+    if (programmaticScrollTimerRef.current !== null) {
+      window.clearTimeout(programmaticScrollTimerRef.current);
+    }
+    programmaticScrollTimerRef.current = window.setTimeout(() => {
+      isProgrammaticScrollRef.current = false;
+      if (scrollContainerRef.current) {
+        lastScrollTopRef.current = scrollContainerRef.current.scrollTop;
+      }
+      programmaticScrollTimerRef.current = null;
+    }, 650);
+
+    const containerRect = container.getBoundingClientRect();
+    const dmRect = dmSection.getBoundingClientRect();
+    const targetTop = Math.max(0, container.scrollTop + (dmRect.top - containerRect.top) - 12);
+    container.scrollTo({ top: targetTop, behavior: 'smooth' });
+  };
+
   return (
-    <div
-      data-tab-scroller="servers"
-      className="flex flex-col flex-1 h-full min-h-0 bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-y-auto"
-    >
+    <div className="relative flex flex-col flex-1 h-full min-h-0 overflow-hidden bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      <div
+        ref={scrollContainerRef}
+        onScroll={handleServersScroll}
+        data-tab-scroller="servers"
+        className="flex flex-col flex-1 h-full min-h-0 bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-y-auto overflow-x-hidden"
+      >
       {/* Static Top Header */}
       <div className="px-4 pt-11 pb-2 flex items-center justify-between shrink-0 border-b border-slate-200/50 dark:border-slate-800/60">
         <div className="flex items-center gap-2">
@@ -80,7 +186,7 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
       </div>
 
       {/* Main Content Area */}
-      <div className="px-2 pb-6 pt-2 space-y-4 max-w-lg mx-auto w-full">
+      <div className="px-2 pb-16 pt-2 space-y-4 max-w-lg mx-auto w-full">
         {/* Events & Community Hubs Section */}
         <div className="space-y-3 text-left">
           <div className="flex items-center justify-between">
@@ -115,7 +221,7 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
 
           {joinedCommunities.length === 0 ? (
             /* Empty State when no servers joined yet */
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center space-y-3 shadow-2xs">
+            <div className="p-5 rounded-[26px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center space-y-3 shadow-2xs">
               <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900 flex items-center justify-center mx-auto text-indigo-600 dark:text-indigo-400">
                 <Users className="w-6 h-6" />
               </div>
@@ -142,17 +248,17 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
               )}
             </div>
           ) : (
-            /* Joined Servers List - Consistent white cards & uniform sizing across the platform */
-            <div className="space-y-3">
+            /* Joined Servers List - Aligned to Home margins & corners with compact card height */
+            <div className="space-y-2.5">
               {joinedCommunities.map((community, idx) => (
                 <div
                   key={`${community.id}_${idx}`}
                   onClick={() => onSelectCommunity(community)}
-                  className="px-3 py-3.5 sm:px-3.5 sm:py-4 rounded-[26px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-500/70 shadow-2xs hover:shadow-[0_4px_16px_rgba(99,102,241,0.09)] transition-shadow duration-150 flex flex-col gap-2.5 cursor-pointer group text-left active:scale-[0.99]"
+                  className="px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-[26px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-500/70 shadow-2xs hover:shadow-[0_4px_16px_rgba(99,102,241,0.09)] transition-shadow duration-150 flex flex-col gap-2 cursor-pointer group text-left active:scale-[0.99]"
                 >
-                  <div className="flex items-center justify-between gap-3.5">
+                  <div className="flex items-center justify-between gap-3">
                     {/* Left: Server Icon + Name + Active Members */}
-                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <ServerAvatar
                         community={community}
                         size="lg"
@@ -161,13 +267,13 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
                       <div className="min-w-0 flex-1 flex flex-col justify-center">
                         <h3
                           title={community.name}
-                          className="text-[15px] sm:text-[15.5px] font-extrabold text-[#11183E] dark:text-white truncate font-display tracking-tight leading-tight"
+                          className="text-[14.5px] sm:text-[15px] font-extrabold text-[#11183E] dark:text-white truncate font-display tracking-tight leading-tight"
                         >
                           {community.name}
                         </h3>
-                        <div className="flex items-center gap-1.5 mt-1">
+                        <div className="flex items-center gap-1.5 mt-0.5">
                           <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0" />
-                          <span className="text-[12.5px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                          <span className="text-[12px] font-medium text-slate-500 dark:text-slate-400 truncate">
                             {community.activeMembers} active members
                           </span>
                         </div>
@@ -185,7 +291,7 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
                       {community.tags.slice(0, 3).map((tag, tagIdx) => (
                         <span
                           key={`${tag}_${tagIdx}`}
-                          className="px-2.5 py-0.5 rounded-full bg-slate-100/90 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 text-[11.5px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0"
+                          className="px-2.5 py-0.5 rounded-full bg-slate-100/90 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0"
                         >
                           {tag}
                         </span>
@@ -198,8 +304,8 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
           )}
         </div>
 
-        {/* Direct Messages Section - Only joined servers and messages display */}
-        <div className="space-y-3 text-left pt-1">
+        {/* Direct Messages Section - Aligned to Home margins & corners with enlarged bar */}
+        <div ref={directMessagesRef} className="space-y-3 text-left pt-1">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white">
               <MessageSquare className="w-[18px] h-[18px] text-[#633BF5] dark:text-indigo-400 stroke-[2.1]" />
@@ -210,21 +316,21 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
           </div>
 
           {directChats.length === 0 ? (
-            <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center space-y-2.5 shadow-2xs">
+            <div className="p-5 rounded-[26px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center space-y-2.5 shadow-2xs">
               <MessageSquare className="w-6 h-6 text-slate-300 dark:text-slate-600 mx-auto" />
               <p className="text-[13px] sm:text-[13.5px] text-slate-500 dark:text-slate-400 leading-[1.55] max-w-[295px] mx-auto">
                 No active direct messages. Connect with members and start a chat!
               </p>
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {directChats.map((chat) => (
                 <div
                   key={chat.id}
                   onClick={() => onSelectChat(chat.id)}
-                  className="px-3 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:shadow-xs transition-shadow duration-150 flex items-center justify-between gap-3 cursor-pointer group text-left active:scale-[0.99]"
+                  className="w-full px-4 py-4 sm:px-4.5 sm:py-[18px] min-h-[84px] rounded-[26px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-500/70 shadow-2xs hover:shadow-[0_4px_16px_rgba(99,102,241,0.09)] transition-shadow duration-150 flex items-center justify-between gap-3.5 cursor-pointer group text-left active:scale-[0.99]"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-3.5 flex-1 min-w-0">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -251,7 +357,7 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
                         src={chat.user.avatar}
                         alt={chat.user.name}
                         decoding="async"
-                        className="w-10 h-10 rounded-full object-cover border border-slate-100 dark:border-slate-800"
+                        className="w-11 h-11 rounded-full object-cover border border-slate-100 dark:border-slate-800"
                       />
                       <span
                         className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 ${
@@ -259,23 +365,23 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
                         }`}
                       />
                     </button>
-                    <div className="min-w-0">
+                    <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <h4 className="text-[13px] font-bold text-slate-900 dark:text-white truncate">
+                        <h4 className="text-[14px] font-bold text-slate-900 dark:text-white truncate">
                           {chat.user.name}
                         </h4>
-                        <span className="text-[10.5px] text-slate-400 font-mono">
+                        <span className="text-[11px] text-slate-400 font-mono">
                           {chat.lastMessageTime}
                         </span>
                       </div>
-                      <p className="text-[12.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      <p className="text-[13px] text-slate-500 dark:text-slate-400 truncate mt-1">
                         {chat.lastMessage}
                       </p>
                     </div>
                   </div>
 
                   <div className="shrink-0 flex items-center gap-2">
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                    <ChevronRight className="w-4.5 h-4.5 text-slate-400 group-hover:text-[#633BF5] group-hover:translate-x-0.5 transition-all" />
                   </div>
                 </div>
               ))}
@@ -283,6 +389,28 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
           )}
         </div>
       </div>
+      </div>
+
+      {/* Floating Temporary Down Arrow (Appears only while scrolling above Direct Messages) */}
+      <button
+        type="button"
+        onClick={handleJumpToDirectMessages}
+        onPointerEnter={clearHideArrowTimer}
+        onPointerLeave={() => {
+          if (showJumpArrow) scheduleHideArrow();
+        }}
+        aria-label="Jump to Direct Messages"
+        aria-hidden={!showJumpArrow}
+        tabIndex={showJumpArrow ? 0 : -1}
+        title="Go to Direct Messages"
+        className={`absolute bottom-3.5 left-1/2 -translate-x-1/2 z-30 w-11 h-11 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-indigo-200/90 dark:border-indigo-500/40 text-[#633BF5] dark:text-indigo-300 shadow-[0_8px_22px_rgba(99,59,245,0.22)] hover:shadow-[0_10px_26px_rgba(99,59,245,0.3)] hover:bg-indigo-50/95 dark:hover:bg-slate-800 flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer touch-manipulation ${
+          showJumpArrow
+            ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 scale-90 translate-y-1 pointer-events-none'
+        }`}
+      >
+        <ArrowDown className="w-5 h-5 stroke-[2.3]" />
+      </button>
 
       {/* Premium Unlock Modal */}
       <PremiumUnlockModal

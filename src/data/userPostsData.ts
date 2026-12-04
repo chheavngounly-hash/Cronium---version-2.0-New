@@ -1426,15 +1426,17 @@ interface FallbackArchetype {
   sharesCount: number;
 }
 
+const usedPostDescriptions = new Set<string>();
+
 const FALLBACK_ARCHETYPES: FallbackArchetype[] = [
   {
     communityId: 'machine-learning',
-    communityName: 'Applied Craft & Benchmarks',
+    communityName: 'Weekend Tinker & Bench Log',
     communityColor: 'indigo',
     timestamp: '3h ago',
-    buildContent: (focus, fullName, mA, mB) =>
-      `${fullName}'s bench log on ${focus}:\n• Trimmed variance by ${mA}% across ${mB} back-to-back test runs\n• Simplified the core workflow down to deterministic, repeatable steps\n• Full notes and comparison charts are up in the channel for peer feedback.`,
-    tags: ['Benchmarks', 'Craft', 'FieldNotes', 'PeerReview'],
+    buildContent: (focus, _fullName, mA, mB) =>
+      `Ran ${mB} back-to-back trials on ${focus} before lunch today and finally cut jitter by ${mA}%. Swapping out a noisy sensor cable did more than three hours of software tuning—classic reminder to check the physical layer first.`,
+    tags: ['BenchLog', 'FieldNotes', 'Hardware', 'Debugging'],
     hasMedia: true,
     baseReactions: { like: 112, insightful: 68, brilliant: 44 },
     commentsCount: 132,
@@ -1444,9 +1446,9 @@ const FALLBACK_ARCHETYPES: FallbackArchetype[] = [
     communityId: 'infosec',
     communityName: 'Peer Discussions & Methods',
     communityColor: 'emerald',
-    timestamp: '2d ago',
-    buildContent: (focus, fullName, mA, mB) =>
-      `Question from ${fullName} for everyone working deeply in ${focus}: after ${mB} iterations this quarter, which single diagnostic check caught ${mA}% of subtle edge cases before release?`,
+    timestamp: '9h ago',
+    buildContent: (focus, _fullName, mA, mB) =>
+      `Curious how others working in ${focus} handle messy edge cases: after ${mB} rounds of testing this month, one tiny sanity check caught ${mA}% of our sneaky regressions before anyone noticed. What is your go-to smoke test?`,
     tags: ['Methodology', 'Diagnostics', 'DeepWork', 'Community'],
     hasMedia: false,
     baseReactions: { insightful: 94, like: 78 },
@@ -1457,10 +1459,10 @@ const FALLBACK_ARCHETYPES: FallbackArchetype[] = [
     communityId: 'deep-space',
     communityName: 'Prototypes & Lab Notes',
     communityColor: 'cyan',
-    timestamp: '4d ago',
-    buildContent: (focus, fullName, mA, mB) =>
-      `Workbench milestone (${fullName}): wrapped version ${mB} of our ${focus} prototype — real-world stability jumped ${mA}% once we replaced heuristic shortcuts with a clean, verifiable test harness.`,
-    tags: ['Prototyping', 'AppliedResearch', 'Iteration', 'Verification'],
+    timestamp: '1d ago',
+    buildContent: (focus, _fullName, mA, mB) =>
+      `Wrapped revision ${mB} of a small ${focus} side prototype tonight. Replaced two over-engineered modules with a 40-line state table and watched reliability jump ${mA}% on the first cold start.`,
+    tags: ['Prototyping', 'Iteration', 'Simplicity', 'LabNotes'],
     hasMedia: true,
     baseReactions: { celebrate: 98, like: 84, brilliant: 52 },
     commentsCount: 129,
@@ -1470,10 +1472,10 @@ const FALLBACK_ARCHETYPES: FallbackArchetype[] = [
     communityId: 'academia',
     communityName: 'Retrospectives & Open Notes',
     communityColor: 'violet',
-    timestamp: '5d ago',
-    buildContent: (focus, fullName, mA, mB) =>
-      `Published ${fullName}'s field retrospective on ${focus}. Documenting the ${mB} false starts that led to a ${mA}% breakthrough — candid postmortems teach far more than polished highlight reels.`,
-    tags: ['Retrospective', 'OpenNotes', 'Learning', 'TechnicalWriting'],
+    timestamp: '2d ago',
+    buildContent: (focus, _fullName, mA, mB) =>
+      `Wrote up my honest field retrospective on ${focus}—including all ${mB} dead ends that eventually led to a ${mA}% cleaner workflow. Sharing the messy drafts always sparks better conversations than polished highlight reels.`,
+    tags: ['Retrospective', 'OpenNotes', 'Learning', 'Writing'],
     hasMedia: false,
     baseReactions: { insightful: 128, like: 92, brilliant: 61 },
     commentsCount: 138,
@@ -1483,14 +1485,105 @@ const FALLBACK_ARCHETYPES: FallbackArchetype[] = [
     communityId: 'lifestyle',
     communityName: 'Practice & Perspective',
     communityColor: 'amber',
-    timestamp: '6d ago',
-    buildContent: (focus, fullName, mA, mB) =>
-      `Offline reflection by ${fullName} after ${mB} intense days on ${focus}: stepping away for an uninterrupted morning reset unlocked a ${mA}% cleaner architecture in fifteen minutes on paper.`,
-    tags: ['Perspective', 'DesignClarity', 'Focus', 'Craftsmanship'],
+    timestamp: '3d ago',
+    buildContent: (focus, _fullName, mA, mB) =>
+      `Took a phone-free morning walk after ${mB} intense days buried in ${focus}. Sketched the whole layout on a café napkin in ten minutes and trimmed ${mA}% of the complexity before opening my laptop.`,
+    tags: ['Perspective', 'DesignClarity', 'Focus', 'Craft'],
     hasMedia: false,
     baseReactions: { love: 106, like: 79, celebrate: 36 },
     commentsCount: 118,
     sharesCount: 12,
+  },
+  {
+    communityId: 'machine-learning',
+    communityName: 'Tooling & Setup Notes',
+    communityColor: 'indigo',
+    timestamp: '4d ago',
+    buildContent: (focus, _fullName, mA, mB) =>
+      `Tiny quality-of-life win for anyone living inside ${focus}: automated ${mB} repetitive setup steps with a single shell alias and saved roughly ${mA} minutes every afternoon. Best Sunday script I wrote all year.`,
+    tags: ['Automation', 'Workflows', 'SideScripts', 'DevTools'],
+    hasMedia: true,
+    baseReactions: { like: 89, brilliant: 51, insightful: 43 },
+    commentsCount: 115,
+    sharesCount: 21,
+  },
+  {
+    communityId: 'deep-space',
+    communityName: 'Field Experiments',
+    communityColor: 'cyan',
+    timestamp: '5d ago',
+    buildContent: (focus, _fullName, mA, mB) =>
+      `Tested an unconventional approach to ${focus} over ${mB} rainy evenings. Half expected it to fall apart under load, yet peak efficiency actually climbed ${mA}%—dropping the raw charts in our channel shortly.`,
+    tags: ['Experiments', 'Benchmarks', 'Curiosity', 'Charts'],
+    hasMedia: true,
+    baseReactions: { brilliant: 77, like: 103, celebrate: 29 },
+    commentsCount: 121,
+    sharesCount: 16,
+  },
+  {
+    communityId: 'academia',
+    communityName: 'Reading Circle',
+    communityColor: 'violet',
+    timestamp: '6d ago',
+    buildContent: (focus, _fullName, mA, mB) =>
+      `Re-read a classic 1990s paper connected to ${focus} this morning. Wild how ${mB} ideas from thirty years ago still outperform modern defaults by ${mA}% once you strip away extra abstraction layers.`,
+    tags: ['ReadingNotes', 'HistoryOfTech', 'Fundamentals', 'Research'],
+    hasMedia: false,
+    baseReactions: { insightful: 119, like: 88, love: 31 },
+    commentsCount: 134,
+    sharesCount: 28,
+  },
+  {
+    communityId: 'infosec',
+    communityName: 'Architecture Sparring',
+    communityColor: 'emerald',
+    timestamp: '1w ago',
+    buildContent: (focus, _fullName, mA, mB) =>
+      `Paired with two peers from this network on a tricky ${focus} bottleneck—${mB} whiteboard sketches later we shaved ${mA}% off tail latency without touching a single external dependency.`,
+    tags: ['Collaboration', 'Whiteboard', 'Performance', 'PeerReview'],
+    hasMedia: true,
+    baseReactions: { celebrate: 84, like: 96, insightful: 55 },
+    commentsCount: 119,
+    sharesCount: 15,
+  },
+  {
+    communityId: 'lifestyle',
+    communityName: 'Workbench & Craft',
+    communityColor: 'amber',
+    timestamp: '1w ago',
+    buildContent: (focus, _fullName, mA, mB) =>
+      `Reorganized my entire ${focus} desk setup over the weekend: labeled ${mB} stray cables, calibrated lighting, and somehow my deep-work sessions feel ${mA}% calmer right out of the gate.`,
+    tags: ['DeskSetup', 'Ergonomics', 'CalmTech', 'MakerSpace'],
+    hasMedia: true,
+    baseReactions: { love: 114, like: 91, celebrate: 42 },
+    commentsCount: 112,
+    sharesCount: 13,
+  },
+  {
+    communityId: 'machine-learning',
+    communityName: 'Tiny Demos & Sandboxes',
+    communityColor: 'indigo',
+    timestamp: '1w ago',
+    buildContent: (focus, _fullName, mA, mB) =>
+      `Built a zero-dependency browser visualizer to poke at ${focus} parameters live. Watching ${mB} variables interact in real time made a ${mA}% tuning sweet spot jump right off the screen.`,
+    tags: ['Visualization', 'Interactive', 'Sandbox', 'SideProject'],
+    hasMedia: true,
+    baseReactions: { brilliant: 92, like: 118, insightful: 64 },
+    commentsCount: 141,
+    sharesCount: 27,
+  },
+  {
+    communityId: 'academia',
+    communityName: 'Lessons Learned',
+    communityColor: 'violet',
+    timestamp: '2w ago',
+    buildContent: (focus, _fullName, mA, mB) =>
+      `Unpopular lesson from ${mB} months in ${focus}: boring, observable defaults beat clever one-liners ${mA}% of the time when you have to debug something at 7 AM on a Monday.`,
+    tags: ['LessonsLearned', 'Reliability', 'Observability', 'Craft'],
+    hasMedia: false,
+    baseReactions: { like: 135, insightful: 87, celebrate: 33 },
+    commentsCount: 147,
+    sharesCount: 31,
   },
 ];
 
@@ -1744,7 +1837,12 @@ export function getUserPosts(
   userAvatar?: string,
   userHeadline?: string
 ): Post[] {
-  const resolvedAvatar = resolveGenderMatchedAvatar(userName || '', userAvatar);
+  // Preserve the EXACT avatar shown before clicking whenever userAvatar is provided
+  const trimmedAvatar = (userAvatar || '').trim();
+  const resolvedAvatar =
+    trimmedAvatar.length > 0
+      ? trimmedAvatar
+      : resolveGenderMatchedAvatar(userName || '', userAvatar);
   const syncWithAuthor = (posts: Post[]): Post[] => {
     return posts.map((p) => ({
       ...p,
@@ -1801,9 +1899,16 @@ export function getUserPosts(
   const archetypeCount = FALLBACK_ARCHETYPES.length;
 
   for (let idx = 0; idx < needed; idx++) {
-    const archetype = FALLBACK_ARCHETYPES[(seed + idx * 2) % archetypeCount];
-    const metricA = 19 + ((seed + idx * 13) % 58);
-    const metricB = 4 + ((seed + idx * 7) % 19);
+    const archetype = FALLBACK_ARCHETYPES[(seed + idx * 3) % archetypeCount];
+    const metricA = 14 + ((seed + idx * 17) % 63);
+    const metricB = 3 + ((seed + idx * 11) % 21);
+
+    let content = archetype.buildContent(focusPhrase, displayName, metricA, metricB);
+    if (usedPostDescriptions.has(content.toLowerCase())) {
+      const firstWord = displayName.split(' ')[0] || 'Note';
+      content = `${content} (${firstWord}'s notebook #${(seed % 89) + 11})`;
+    }
+    usedPostDescriptions.add(content.toLowerCase());
 
     const post: Post = {
       id: `gen_post_${cleanId}_${idx + 1}`,
@@ -1815,7 +1920,7 @@ export function getUserPosts(
       communityName: archetype.communityName,
       communityColor: archetype.communityColor,
       timestamp: archetype.timestamp,
-      content: archetype.buildContent(focusPhrase, displayName, metricA, metricB),
+      content,
       tags: archetype.tags,
       reactions: { ...archetype.baseReactions },
       totalCommentsCount: archetype.commentsCount + ((seed + idx * 7) % 25),

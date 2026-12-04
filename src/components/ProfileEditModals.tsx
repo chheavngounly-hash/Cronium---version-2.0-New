@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { TapButton } from '../utils/mobileTap';
 import {
   X,
   Plus,
@@ -486,15 +488,17 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
   ).length;
   const hasAnyDuplicate = duplicateExistingIds.size > 0 || duplicatePendingIds.size > 0;
 
-  return (
+  const modalMarkup = (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
-      onClick={onClose}
+      className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-in fade-in duration-150"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div
-        className="w-full max-w-[436px] max-h-[min(85dvh,736px)] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col overflow-hidden text-left"
+        className="w-full max-w-[436px] max-h-[min(90dvh,736px)] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col overflow-hidden text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -505,25 +509,24 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
             </div>
             <div className="min-w-0">
               <h3 className="text-[16px] sm:text-[17px] font-extrabold text-slate-900 dark:text-white font-display leading-tight truncate">
-                Edit Identity &amp; Links
+                Edit Verified Links
               </h3>
               <p className="text-[12.5px] text-slate-500 dark:text-slate-400 truncate">
                 Update credentials and add unique social or custom links
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
+          <TapButton
+            onAction={onClose}
             className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             aria-label="Close edit identity modal"
           >
             <X className="w-4 h-4" />
-          </button>
+          </TapButton>
         </div>
 
         {/* Form Body */}
-        <div className="p-5 overflow-y-auto space-y-4 flex-1">
+        <div className="p-5 overflow-y-auto overscroll-contain space-y-4 flex-1 min-h-0">
           {duplicateNotice && (
             <div className="px-3 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/80 text-[12px] font-semibold text-rose-700 dark:text-rose-300">
               {duplicateNotice}
@@ -587,7 +590,7 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
                   Active Social &amp; Other Links ({draftLinks.length})
                 </span>
                 <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                  Live in Identity &amp; Credentials
+                  Live in Verified Links
                 </span>
               </div>
 
@@ -799,26 +802,26 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
 
         {/* Sticky Bottom CTA */}
         <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2 shrink-0 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[13px] font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+          <TapButton
+            onAction={onClose}
+            className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[13px] font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer touch-manipulation"
           >
             Close
-          </button>
-          <button
-            type="button"
-            onClick={handleSaveAll}
+          </TapButton>
+          <TapButton
+            onAction={handleSaveAll}
             disabled={hasAnyDuplicate}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-[13px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer disabled:cursor-not-allowed active:scale-[0.98]"
+            className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-[13px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer disabled:cursor-not-allowed active:scale-[0.98] touch-manipulation"
           >
             <Check className="w-4 h-4" />
             <span>Save Changes</span>
-          </button>
+          </TapButton>
         </div>
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalMarkup, document.body) : modalMarkup;
 };
 
 interface EditAchievementsModalProps {
@@ -966,15 +969,17 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
 
   const isEditingFormOpen = Boolean(editingId || isAddingNew);
 
-  return (
+  const modalMarkup = (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4 animate-in fade-in duration-150"
-      onClick={onClose}
+      className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-in fade-in duration-150"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div
-        className="w-full max-w-[436px] max-h-[min(85dvh,736px)] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col overflow-hidden text-left"
+        className="w-full max-w-[436px] max-h-[min(90dvh,736px)] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col overflow-hidden text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -985,25 +990,24 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
             </div>
             <div className="min-w-0">
               <h3 className="text-[16px] sm:text-[17px] font-extrabold text-slate-900 dark:text-white font-display leading-tight truncate">
-                Edit Key Achievements
+                Edit Talent Showcase
               </h3>
               <p className="text-[12.5px] text-slate-500 dark:text-slate-400 truncate">
                 Changes update your profile immediately
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
+          <TapButton
+            onAction={onClose}
             className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            aria-label="Close edit achievements modal"
+            aria-label="Close edit talent showcase modal"
           >
             <X className="w-4 h-4" />
-          </button>
+          </TapButton>
         </div>
 
         {/* Scrollable Content */}
-        <div className="p-5 overflow-y-auto space-y-4 flex-1">
+        <div className="p-5 overflow-y-auto overscroll-contain space-y-4 flex-1 min-h-0">
           {isEditingFormOpen ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
@@ -1053,7 +1057,7 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
                   type="text"
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
-                  placeholder="e.g. Systems Architect of the Year"
+                  placeholder="e.g. Automated Balcony Herb Waterer"
                   className="w-full text-[13.5px] px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white"
                 />
               </div>
@@ -1111,15 +1115,14 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
                 />
               </div>
 
-              <button
-                type="button"
-                onClick={() => commitActiveForm(true)}
+              <TapButton
+                onAction={() => commitActiveForm(true)}
                 disabled={!formTitle.trim()}
-                className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-[13px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed shadow-xs"
+                className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-[13px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed shadow-xs touch-manipulation"
               >
                 <Check className="w-4 h-4" />
                 <span>{isAddingNew ? 'Add Achievement Now' : 'Apply Achievement Update'}</span>
-              </button>
+              </TapButton>
             </div>
           ) : (
             <>
@@ -1172,14 +1175,14 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
                 className="w-full py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 text-[13px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
-                <span>Add Key Achievement</span>
+                <span>Add Talent Showcase</span>
               </button>
 
-              {/* Achievements List */}
+              {/* Talent Showcase List */}
               <div className="space-y-2">
                 {draftList.length === 0 ? (
                   <p className="text-center text-[13px] text-slate-400 py-6">
-                    No achievements yet. Tap Add Key Achievement above to add one.
+                    No showcase highlights yet. Tap Add Talent Showcase above to add one.
                   </p>
                 ) : (
                   draftList.map((item) => (
@@ -1233,25 +1236,25 @@ export const EditAchievementsModal: React.FC<EditAchievementsModalProps> = ({
 
         {/* Sticky Bottom CTA */}
         <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2 shrink-0 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[13px] font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+          <TapButton
+            onAction={onClose}
+            className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[13px] font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer touch-manipulation"
           >
             Close
-          </button>
-          <button
-            type="button"
-            onClick={handleSaveAll}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer active:scale-[0.98]"
+          </TapButton>
+          <TapButton
+            onAction={handleSaveAll}
+            className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer active:scale-[0.98] touch-manipulation"
           >
             <Check className="w-4 h-4" />
             <span>Save Changes</span>
-          </button>
+          </TapButton>
         </div>
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalMarkup, document.body) : modalMarkup;
 };
 
 interface EditProfileMetricsModalProps {
@@ -1296,8 +1299,7 @@ export const EditProfileMetricsModal: React.FC<EditProfileMetricsModalProps> = (
     return Number.isNaN(parsed) ? fallback : Math.max(0, parsed);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitMetrics = () => {
     onSave({
       communities: parseNonNegativeInt(communitiesInput, communitiesCount),
       connections: parseNonNegativeInt(connectionsInput, connectionsCount),
@@ -1306,16 +1308,23 @@ export const EditProfileMetricsModal: React.FC<EditProfileMetricsModalProps> = (
     onClose();
   };
 
-  return (
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    submitMetrics();
+  };
+
+  const modalMarkup = (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4 animate-in fade-in duration-150"
-      onClick={onClose}
+      className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-in fade-in duration-150"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden text-left"
+        className="w-full max-w-[436px] max-h-[min(90dvh,736px)] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col overflow-hidden text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -1333,14 +1342,13 @@ export const EditProfileMetricsModal: React.FC<EditProfileMetricsModalProps> = (
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
+          <TapButton
+            onAction={onClose}
             className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             aria-label="Close edit profile metrics modal"
           >
             <X className="w-4 h-4" />
-          </button>
+          </TapButton>
         </div>
 
         {/* Inputs */}
@@ -1403,22 +1411,23 @@ export const EditProfileMetricsModal: React.FC<EditProfileMetricsModalProps> = (
 
         {/* Footer */}
         <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+          <TapButton
+            onAction={onClose}
+            className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer touch-manipulation"
           >
             Cancel
-          </button>
-          <button
-            type="submit"
-            className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer active:scale-[0.98]"
+          </TapButton>
+          <TapButton
+            onAction={submitMetrics}
+            className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer active:scale-[0.98] touch-manipulation"
           >
             <Check className="w-3.5 h-3.5" />
             <span>Save Metrics</span>
-          </button>
+          </TapButton>
         </div>
       </form>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalMarkup, document.body) : modalMarkup;
 };

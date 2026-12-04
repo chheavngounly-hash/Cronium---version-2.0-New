@@ -35,7 +35,6 @@ interface ServerViewProps {
 }
 
 type MemberFilter = 'all' | 'online' | 'verified' | 'open';
-type MemberSortMode = 'relevance' | 'online' | 'name';
 
 export const ServerView: React.FC<ServerViewProps> = ({
   community,
@@ -71,7 +70,6 @@ export const ServerView: React.FC<ServerViewProps> = ({
 
   const [memberSearchQuery, setMemberSearchQuery] = useState('');
   const [memberFilter, setMemberFilter] = useState<MemberFilter>('all');
-  const [sortMode, setSortMode] = useState<MemberSortMode>('relevance');
   const [selectedMemberForProfile, setSelectedMemberForProfile] = useState<ServerMember | null>(null);
   const [quickMessageMember, setQuickMessageMember] = useState<ServerMember | null>(null);
   const [quickMessageText, setQuickMessageText] = useState('');
@@ -124,30 +122,10 @@ export const ServerView: React.FC<ServerViewProps> = ({
       );
     }
 
-    if (sortMode === 'online') {
-      const rank = { online: 0, away: 1, offline: 2 };
-      list.sort((a, b) => rank[a.status] - rank[b.status]);
-    } else if (sortMode === 'name') {
-      list.sort((a, b) => a.name.localeCompare(b.name));
-    } else {
-      list.sort((a, b) => (b.sharedInterestsCount || 3) - (a.sharedInterestsCount || 3));
-    }
+    list.sort((a, b) => (b.sharedInterestsCount || 3) - (a.sharedInterestsCount || 3));
 
     return list;
-  }, [serverMembers, memberFilter, memberSearchQuery, sortMode]);
-
-  const cycleSortMode = () => {
-    setSortMode((prev) =>
-      prev === 'relevance' ? 'online' : prev === 'online' ? 'name' : 'relevance'
-    );
-  };
-
-  const sortLabel =
-    sortMode === 'relevance'
-      ? 'Sorted by Relevance'
-      : sortMode === 'online'
-      ? 'Sorted by Online'
-      : 'Sorted A–Z';
+  }, [serverMembers, memberFilter, memberSearchQuery]);
 
   const handleStartChatWithMember = (member: ServerMember, initialGreeting?: string) => {
     setSelectedMemberForProfile(null);
@@ -376,24 +354,6 @@ export const ServerView: React.FC<ServerViewProps> = ({
             data-subview-scroller="server-members"
             className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5"
           >
-            {/* Title + Sort Pill */}
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-bold text-slate-900 dark:text-white font-display tracking-tight">
-                Server Members{' '}
-                <span className="font-normal text-slate-500 dark:text-slate-400">
-                  ({filteredMembers.length} shown)
-                </span>
-              </h3>
-              <button
-                type="button"
-                onClick={cycleSortMode}
-                className="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 text-[11px] font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer shrink-0 active:scale-95"
-                title="Click to change sort order"
-              >
-                {sortLabel}
-              </button>
-            </div>
-
             {/* Pill Search Bar */}
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />

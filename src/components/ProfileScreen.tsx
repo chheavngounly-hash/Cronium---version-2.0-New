@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { getUserPosts } from '../data/userPostsData';
 import { UserPostsSection } from './UserPostsSection';
 import { UserPostsScreen } from './UserPostsScreen';
@@ -43,7 +44,6 @@ import {
   ChevronDown,
   ChevronUp,
   ChevronRight,
-  ChevronLeft,
   MoreVertical,
   ArrowLeft,
   Camera,
@@ -56,8 +56,16 @@ import {
   Upload,
   RotateCcw,
   Loader2,
+  Cloud,
 } from 'lucide-react';
-import profileCoverSkyscrapers from '../assets/images/profile_cover_skyscrapers_1795793589966.jpg';
+import { useProfileSync } from '../contexts/ProfileSyncContext';
+import { sortAchievementsByYearDesc } from '../services/profileSyncService';
+import { compressImageFileToDataUrl } from '../utils/imageCompressor';
+import { TapButton } from '../utils/mobileTap';
+import coverKyotoBamboo from '../assets/images/cover_kyoto_bamboo_1796327296269.jpg';
+import coverAmalfiDusk from '../assets/images/cover_amalfi_dusk_1796327296484.jpg';
+import coverDesertCanyon from '../assets/images/cover_desert_canyon_1796327296161.jpg';
+import coverRainforestFalls from '../assets/images/cover_rainforest_falls_1796327298288.jpg';
 import {
   CURRENT_USER,
   PLAN_CONFIGS,
@@ -95,47 +103,42 @@ const INITIAL_ACHIEVEMENTS: AchievementItem[] = [
   {
     id: 'ach_1',
     icon: '🏆',
-    title: 'Systems Architect of the Year',
-    organization: 'Autonomous Mesh Computing Initiative & IEEE',
+    title: 'ACM SIGCOMM Best Systems Paper Award',
+    organization: 'ACM SIGCOMM · Zero-Knowledge Mesh Protocol',
     year: '2025',
-    badge: 'Global Award',
-    description: 'Awarded for pioneering zero-knowledge peer mesh routing supporting 10M+ concurrent nodes with sub-50ms cryptographic latency.',
+    badge: 'Best Paper',
+    description:
+      'Honored for designing Cronium’s formally verified zero-knowledge state sync protocol with sub-40ms end-to-end mesh convergence.',
   },
   {
     id: 'ach_2',
-    icon: '📜',
-    title: '12 Published International Patents',
-    organization: 'USPTO & WIPO International Registries',
-    year: '2021 – 2025',
-    badge: 'Core IP',
-    description: 'Lead inventor on hardware-enclave biometric handshakes, edge-inferencing neural meshes, and ratcheted forward-secret keychains.',
+    icon: '🌟',
+    title: 'MIT Technology Review Innovators Under 35',
+    organization: 'MIT Technology Review · AI & Privacy Systems',
+    year: '2024',
+    badge: 'TR35 Honoree',
+    description:
+      'Selected among 35 global pioneers advancing sovereign encrypted messaging and decentralized human-computer collaboration.',
   },
   {
     id: 'ach_3',
-    icon: '🚀',
-    title: '10M+ Daily Active Users Milestone',
-    organization: 'Cronium Infrastructure Core',
-    year: '2025',
-    badge: 'Scale',
-    description: 'Designed and deployed the global mesh synchronization pipeline across 140 countries with 99.999% SLA reliability.',
+    icon: '🌿',
+    title: 'Automated Balcony Herb Waterer',
+    organization: 'Weekend Hardware Build',
+    year: '2023',
+    badge: 'Side Build',
+    description:
+      'Wired a $12 soil moisture sensor and a tiny aquarium pump to a Raspberry Pi so basil and mint stayed alive through a two-week summer trip.',
   },
   {
     id: 'ach_4',
-    icon: '🎓',
-    title: 'NeurIPS Best Paper Contributor',
-    organization: 'Neural Information Processing Systems',
-    year: '2024',
-    badge: 'Research',
-    description: 'Co-authored foundational research on "Privacy-Preserving On-Device Latent Diffusion Models for Edge Robotics".',
-  },
-  {
-    id: 'ach_5',
-    icon: '🌐',
-    title: 'Open Source Ecosystem Champion',
-    organization: 'Open Cryptography & WebAssembly Foundations',
-    year: '2023 – 2025',
-    badge: '45K★ Stars',
-    description: 'Creator and core maintainer of open WebAssembly cryptographic primitives and high-throughput audio stream codecs.',
+    icon: '☕',
+    title: 'Neighborhood Café Outlet Map',
+    organization: 'Personal Side Experiment',
+    year: '2022',
+    badge: 'Weekend Project',
+    description:
+      'Built a lightweight weekend map comparing 28 local coffee shops by power outlet count, Wi-Fi stability, and quiet reading corners for friends.',
   },
 ];
 
@@ -143,32 +146,32 @@ export const CURATED_COVER_BACKGROUNDS = [
   {
     id: 'architectural',
     name: 'Nordic Valley Overlook',
-    tag: 'Serene Landscape',
+    tag: 'Current Scene',
     url: 'https://images.unsplash.com/photo-1494500764479-0c8f2919a3d8?w=1200&auto=format&fit=crop&q=80',
   },
   {
-    id: 'glass_tower',
-    name: 'Skyscraper Architectural Facade',
-    tag: 'Executive Corporate',
-    url: profileCoverSkyscrapers,
+    id: 'kyoto_bamboo',
+    name: 'Kyoto Bamboo Grove',
+    tag: 'Morning Mist',
+    url: coverKyotoBamboo,
   },
   {
-    id: 'tech_campus',
-    name: 'Alpine Ridge Horizon',
-    tag: 'Executive Summit',
-    url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&auto=format&fit=crop&q=80',
+    id: 'amalfi_dusk',
+    name: 'Amalfi Coastal Dusk',
+    tag: 'Blue Hour',
+    url: coverAmalfiDusk,
   },
   {
-    id: 'datacenter',
-    name: 'Botanical Glass Conservatory',
-    tag: 'Organic Minimalism',
-    url: 'https://images.unsplash.com/photo-1465146633011-14f8e0781093?w=1200&auto=format&fit=crop&q=80',
+    id: 'desert_canyon',
+    name: 'Red-Rock Canyon Sunset',
+    tag: 'Golden Hour',
+    url: coverDesertCanyon,
   },
   {
-    id: 'alpine',
-    name: 'Golden Sunset Horizon',
-    tag: 'Coastal Atmosphere',
-    url: 'https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=1200&auto=format&fit=crop&q=80',
+    id: 'rainforest_falls',
+    name: 'Emerald Rainforest Falls',
+    tag: 'Forest Canopy',
+    url: coverRainforestFalls,
   },
 ];
 
@@ -403,6 +406,7 @@ interface ProfileScreenProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
   onLockApp: () => void;
+  onResetToDefaults?: () => void;
   onSignOut?: () => void;
   onOpenDeviceSync: () => void;
   isOfflineMode: boolean;
@@ -423,6 +427,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   darkMode,
   onToggleDarkMode,
   onLockApp,
+  onResetToDefaults,
   onSignOut,
   onOpenDeviceSync,
   isOfflineMode,
@@ -435,9 +440,21 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onStartDirectChatWithUser,
   onNavigateToFeed,
   onNavigateToServers,
-  onBack,
+  onBack: _onBack,
   bottomNav,
 }) => {
+  const {
+    profile: syncedProfile,
+    authUser,
+    isSigningIn,
+    syncedDevices,
+    updateProfile,
+    signInWithGoogle,
+  } = useProfileSync();
+
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+
   const [biometricsEnabled, setBiometricsEnabled] = useState(biometricsService.isEnabled());
   const [soundEnabled, setSoundEnabled] = useState(notificationService.isSoundEnabled());
   const [cacheCleared, setCacheCleared] = useState(false);
@@ -468,16 +485,37 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [jenniesPosts, setJenniesPosts] = useState<Post[]>(() => {
     const basePosts = getUserPosts(
       CURRENT_USER.id,
-      CURRENT_USER.name,
-      CURRENT_USER.avatar,
-      CURRENT_USER.customStatus
+      syncedProfile.userName,
+      syncedProfile.avatarUrl,
+      syncedProfile.userTitle
     );
-    return basePosts.filter((p) => !sessionProfileStore.deletedPostIds.has(p.id));
+    const deletedSet = new Set(syncedProfile.deletedPostIds);
+    return basePosts.filter((p) => !deletedSet.has(p.id));
   });
+
+  useEffect(() => {
+    const deletedSet = new Set(syncedProfile.deletedPostIds);
+    setJenniesPosts((prev) =>
+      prev
+        .filter((p) => !deletedSet.has(p.id))
+        .map((post) =>
+          post.authorId === CURRENT_USER.id || post.authorId === 'user_jennies'
+            ? {
+                ...post,
+                authorName: syncedProfile.userName,
+                authorAvatar: syncedProfile.avatarUrl,
+                authorHeadline: syncedProfile.userTitle,
+              }
+            : post
+        )
+    );
+  }, [syncedProfile.deletedPostIds, syncedProfile.avatarUrl, syncedProfile.userName, syncedProfile.userTitle]);
 
   const handleDeleteJenniesPost = (postId: string) => {
     sessionProfileStore.deletedPostIds.add(postId);
     setJenniesPosts((prev) => prev.filter((p) => p.id !== postId));
+    const nextDeleted = Array.from(new Set([...syncedProfile.deletedPostIds, postId]));
+    void updateProfile({ deletedPostIds: nextDeleted });
   };
 
   const handleRepostJenniesPost = (post: Post, _thoughts: string) => {
@@ -495,22 +533,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     return () => clearTimeout(t);
   }, [metricToast]);
 
-  // Professional Cover Background & Avatar/Frame state (session-only; resets on refresh/update)
-  const [coverUrl, setCoverUrl] = useState<string>(() => sessionProfileStore.coverUrl);
-  const [customUploadedCoverUrl, setCustomUploadedCoverUrl] = useState<string | null>(
-    () => sessionProfileStore.customUploadedCoverUrl
-  );
+  // Cross-device synced cover, avatar, frame, identity, metrics & achievements
+  const coverUrl = syncedProfile.coverUrl;
+  const customUploadedCoverUrl = syncedProfile.customUploadedCoverUrl;
   const [showCoverModal, setShowCoverModal] = useState(false);
   const coverFileInputRef = useRef<HTMLInputElement>(null);
 
-  const [avatarUrl, setAvatarUrl] = useState<string>(() => sessionProfileStore.avatarUrl);
-  const [avatarFrame, setAvatarFrame] = useState<ProfileAvatarFrameId>(
-    () => sessionProfileStore.avatarFrame
-  );
+  const avatarUrl = syncedProfile.avatarUrl;
+  const avatarFrame = syncedProfile.avatarFrame;
   const [showAvatarModal, setShowAvatarModal] = useState(false);
-  const [draftAvatarUrl, setDraftAvatarUrl] = useState<string>(() => sessionProfileStore.avatarUrl);
+  const [draftAvatarUrl, setDraftAvatarUrl] = useState<string>(() => syncedProfile.avatarUrl);
   const [draftAvatarFrame, setDraftAvatarFrame] = useState<ProfileAvatarFrameId>(
-    () => sessionProfileStore.avatarFrame
+    () => syncedProfile.avatarFrame
   );
   const avatarFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -518,7 +552,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [showBrandLevelModal, setShowBrandLevelModal] = useState(false);
   const [brandStatusVersion, setBrandStatusVersion] = useState(0);
 
-  // Editable Profile, Identity, Metrics & Achievements state (session-only; NOT saved on refresh/update)
+  // Editable Profile, Identity, Metrics & Achievements modal draft state
   const [isEditing, setIsEditing] = useState(false);
   const [editDisplayName, setEditDisplayName] = useState('');
   const [editRoleTitle, setEditRoleTitle] = useState('');
@@ -540,23 +574,33 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [showEditIdentityModal, setShowEditIdentityModal] = useState(false);
   const [showEditAchievementsModal, setShowEditAchievementsModal] = useState(false);
   const [editingAchievementId, setEditingAchievementId] = useState<string | null>(null);
-  const [profileMetricsOverride, setProfileMetricsOverride] = useState<ProfileMetricsOverride>(
-    () => sessionProfileStore.profileMetricsOverride
-  );
+  const [shareCopied, setShareCopied] = useState(false);
 
-  const [userName, setUserName] = useState(() => sessionProfileStore.userName);
-  const [userTitle, setUserTitle] = useState(() => sessionProfileStore.userTitle);
-  const [userBio, setUserBio] = useState(() => sessionProfileStore.userBio);
-  const [userOrganization, setUserOrganization] = useState(
-    () => sessionProfileStore.userOrganization
-  );
+  const handleShareProfile = () => {
+    const profileUrl = 'https://cronium.network/@jennies';
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(profileUrl).catch(() => {});
+    }
+    notificationService.playSentChime();
+    setShareCopied(true);
+    setMetricToast('Profile link copied!');
+    window.setTimeout(() => setShareCopied(false), 2000);
+  };
 
-  const [workEmail, setWorkEmail] = useState<string>(() => sessionProfileStore.workEmail);
-  const [linkedinUrl, setLinkedinUrl] = useState<string>(() => sessionProfileStore.linkedinUrl);
-  const [githubUrl, setGithubUrl] = useState<string>(() => sessionProfileStore.githubUrl);
-  const [socialLinks, setSocialLinks] = useState<SocialProfileLink[]>(
-    () => sessionProfileStore.socialLinks
+  const profileMetricsOverride = syncedProfile.profileMetricsOverride;
+  const userName = syncedProfile.userName;
+  const userTitle = syncedProfile.userTitle;
+  const userBio = syncedProfile.userBio;
+  const userOrganization = syncedProfile.userOrganization;
+  const workEmail = syncedProfile.workEmail;
+  const linkedinUrl = syncedProfile.linkedinUrl;
+  const githubUrl = syncedProfile.githubUrl;
+  const socialLinks = syncedProfile.socialLinks;
+  const achievements = useMemo(
+    () => sortAchievementsByYearDesc(syncedProfile.achievements),
+    [syncedProfile.achievements]
   );
+  const achievementMetrics = syncedProfile.achievementMetrics;
 
   const countProfileSocialLinks = (
     linkedin: string = linkedinUrl,
@@ -712,7 +756,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     }
   };
 
-  const handleSaveInlineProfile = () => {
+  const handleSaveInlineProfile = async () => {
+    if (isSavingProfile) return;
+    setIsSavingProfile(true);
     const nextName = editDisplayName.trim() || userName;
     const nextTitle = editRoleTitle.trim() || userTitle;
     const nextBio = editBioText.trim() || userBio;
@@ -727,21 +773,22 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     const cleanedLinkedin = formatDisplayUrl(linkedinUrl);
     const cleanedGithub = formatDisplayUrl(githubUrl);
 
-    setUserName(nextName);
-    setUserTitle(nextTitle);
-    setUserBio(nextBio);
-    setUserOrganization(nextOrganization);
-
     sessionProfileStore.userName = nextName;
     sessionProfileStore.userTitle = nextTitle;
     sessionProfileStore.userBio = nextBio;
     sessionProfileStore.userOrganization = nextOrganization;
-    persistIdentity({
+
+    const result = await updateProfile({
+      userName: nextName,
+      userTitle: nextTitle,
+      userBio: nextBio,
+      userOrganization: nextOrganization,
       workEmail: cleanedEmail || DEFAULT_WORK_EMAIL,
       linkedinUrl: cleanedLinkedin,
       githubUrl: cleanedGithub,
       socialLinks,
     });
+
     const wasProfileMissionReady = gamificationService.isMissionReady('task_profile_complete');
     gamificationService.recordProfileUpdate({
       bio: nextBio,
@@ -750,7 +797,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       email: cleanedEmail,
       socialLinksCount: countProfileSocialLinks(cleanedLinkedin, cleanedGithub, socialLinks),
     });
-    // Persist achievements as part of profile editing so users don't get prompted with Edit Key Achievements afterward
     if (achievements.length > 0) {
       sessionProfileStore.achievements = achievements;
       sessionProfileStore.achievementMetrics = achievementMetrics;
@@ -762,6 +808,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     const scroller = document.querySelector<HTMLElement>('[data-tab-scroller="profile"]');
     const preservedScrollTop = scroller ? scroller.scrollTop : null;
 
+    setIsSavingProfile(false);
     setIsEditing(false);
     if (preservedScrollTop !== null) {
       requestAnimationFrame(() => {
@@ -770,7 +817,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       });
     }
     if (unlockedProfileMission || gamificationService.isMissionReady('task_profile_complete')) {
-      setMetricToast('Profile saved · Tap Claim +1 Slot in Earn Servers!');
+      setMetricToast(
+        result.syncedToCloud
+          ? 'Profile saved & synced across devices!'
+          : 'Profile saved · Tap Claim +1 Slot in Earn Servers!'
+      );
       notificationService.playSentChime();
       if (unlockedProfileMission) {
         notificationService.notify(
@@ -779,18 +830,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         );
       }
     } else {
-      setMetricToast('Profile saved');
+      setMetricToast(
+        result.syncedToCloud
+          ? 'Profile saved & synced across devices'
+          : 'Profile saved · Sign in to sync across devices'
+      );
       notificationService.playSentChime();
     }
   };
-
-  const [achievements, setAchievements] = useState<AchievementItem[]>(
-    () => sessionProfileStore.achievements
-  );
-
-  const [achievementMetrics, setAchievementMetrics] = useState<AchievementMetrics>(
-    () => sessionProfileStore.achievementMetrics
-  );
 
   const joinedCommunitiesCount = communities ? communities.filter((c) => c.joined).length : 2;
   const connectionsCount = 1480 + (connectedUserIds ? connectedUserIds.length : 0);
@@ -818,30 +865,47 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     displayedAchievementsCount
   );
 
-  const handleSelectCover = (url: string) => {
+  const handleSelectCover = async (url: string) => {
     sessionProfileStore.coverUrl = url;
-    setCoverUrl(url);
     setShowCoverModal(false);
+    const result = await updateProfile({ coverUrl: url });
+    setMetricToast(
+      result.syncedToCloud
+        ? 'Cover updated & synced across devices'
+        : 'Cover updated · Sign in to sync across devices'
+    );
     notificationService.playSentChime();
   };
 
-  const handleUploadCoverFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUploadCoverFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : '';
-      if (!result) return;
-      sessionProfileStore.customUploadedCoverUrl = result;
-      setCustomUploadedCoverUrl(result);
-      sessionProfileStore.coverUrl = result;
-      setCoverUrl(result);
-      setShowCoverModal(false);
-      setMetricToast('Custom cover background uploaded');
-      notificationService.playSentChime();
-    };
-    reader.readAsDataURL(file);
     e.target.value = '';
+    if (!file || !file.type.startsWith('image/')) return;
+    setIsUploadingImage(true);
+    try {
+      const compressed = await compressImageFileToDataUrl(file, {
+        maxWidth: 1200,
+        maxHeight: 600,
+        maxDataUrlLength: 270000,
+      });
+      sessionProfileStore.customUploadedCoverUrl = compressed;
+      sessionProfileStore.coverUrl = compressed;
+      setShowCoverModal(false);
+      const result = await updateProfile({
+        customUploadedCoverUrl: compressed,
+        coverUrl: compressed,
+      });
+      setMetricToast(
+        result.syncedToCloud
+          ? 'Custom cover saved & synced across devices'
+          : 'Custom cover saved · Sign in to sync across devices'
+      );
+      notificationService.playSentChime();
+    } catch {
+      setMetricToast('Could not process that image — please try a JPG or PNG.');
+    } finally {
+      setIsUploadingImage(false);
+    }
   };
 
   const handleOpenAvatarModal = () => {
@@ -854,40 +918,51 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     setShowAvatarModal(true);
   };
 
-  const handleUploadAvatarFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUploadAvatarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : '';
-      if (!result) return;
-      setDraftAvatarUrl(result);
-    };
-    reader.readAsDataURL(file);
     e.target.value = '';
+    if (!file || !file.type.startsWith('image/')) return;
+    setIsUploadingImage(true);
+    try {
+      const compressed = await compressImageFileToDataUrl(file, {
+        maxWidth: 420,
+        maxHeight: 420,
+        maxDataUrlLength: 170000,
+      });
+      setDraftAvatarUrl(compressed);
+    } catch {
+      setMetricToast('Could not load that photo — please try a JPG or PNG.');
+    } finally {
+      setIsUploadingImage(false);
+    }
   };
 
-  const handleSaveAvatarAndFrame = () => {
+  const handleSaveAvatarAndFrame = async () => {
+    if (isSavingProfile) return;
+    setIsSavingProfile(true);
     sessionProfileStore.avatarUrl = draftAvatarUrl;
     sessionProfileStore.avatarFrame = draftAvatarFrame;
     CURRENT_USER.avatar = draftAvatarUrl;
-    setAvatarUrl(draftAvatarUrl);
-    setAvatarFrame(draftAvatarFrame);
+
+    const patch: Parameters<typeof updateProfile>[0] = {
+      avatarUrl: draftAvatarUrl,
+      avatarFrame: draftAvatarFrame,
+    };
 
     let appliedAiProfileChanges = false;
     if (aiDraftUpdates) {
       if (aiDraftUpdates.displayName) {
-        setUserName(aiDraftUpdates.displayName);
+        patch.userName = aiDraftUpdates.displayName;
         sessionProfileStore.userName = aiDraftUpdates.displayName;
         appliedAiProfileChanges = true;
       }
       if (aiDraftUpdates.roleTitle) {
-        setUserTitle(aiDraftUpdates.roleTitle);
+        patch.userTitle = aiDraftUpdates.roleTitle;
         sessionProfileStore.userTitle = aiDraftUpdates.roleTitle;
         appliedAiProfileChanges = true;
       }
       if (aiDraftUpdates.bio) {
-        setUserBio(aiDraftUpdates.bio);
+        patch.userBio = aiDraftUpdates.bio;
         sessionProfileStore.userBio = aiDraftUpdates.bio;
         appliedAiProfileChanges = true;
       }
@@ -897,49 +972,51 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       ].filter((p): p is string => Boolean(p && p.trim()));
       if (nextOrgParts.length > 0) {
         const nextOrg = nextOrgParts.join(' • ');
-        setUserOrganization(nextOrg);
+        patch.userOrganization = nextOrg;
         sessionProfileStore.userOrganization = nextOrg;
         appliedAiProfileChanges = true;
       }
       if (aiDraftUpdates.coverUrl && aiDraftUpdates.coverUrl !== coverUrl) {
-        setCoverUrl(aiDraftUpdates.coverUrl);
+        patch.coverUrl = aiDraftUpdates.coverUrl;
         sessionProfileStore.coverUrl = aiDraftUpdates.coverUrl;
         appliedAiProfileChanges = true;
       }
     }
 
-    setJenniesPosts((prev) =>
-      prev.map((post) =>
-        post.authorId === CURRENT_USER.id || post.authorId === 'user_jennies'
-          ? { ...post, authorAvatar: draftAvatarUrl }
-          : post
-      )
-    );
+    const result = await updateProfile(patch);
+    setIsSavingProfile(false);
     setShowAvatarModal(false);
+    const baseMsg = appliedAiProfileChanges
+      ? 'Photo, frame & AI customizations saved'
+      : draftAvatarFrame === 'none'
+      ? 'Profile photo saved'
+      : 'Profile photo & frame saved';
     setMetricToast(
-      appliedAiProfileChanges
-        ? 'Photo, frame & AI profile customizations saved'
-        : draftAvatarFrame === 'none'
-        ? 'Profile photo updated'
-        : 'Profile photo & frame updated'
+      result.syncedToCloud
+        ? `${baseMsg} & synced across devices`
+        : `${baseMsg} · Sign in to sync across devices`
     );
     notificationService.playSentChime();
   };
 
-  const handleSaveProfileMetrics = (next: ProfileMetricsOverride) => {
+  const handleSaveProfileMetrics = async (next: ProfileMetricsOverride) => {
     sessionProfileStore.profileMetricsOverride = next;
-    setProfileMetricsOverride(next);
-    setMetricToast('Profile metrics updated');
+    const result = await updateProfile({ profileMetricsOverride: next });
+    setMetricToast(
+      result.syncedToCloud
+        ? 'Profile metrics saved & synced across devices'
+        : 'Profile metrics saved'
+    );
     notificationService.playSentChime();
   };
 
-  const handleResetProfileMetrics = () => {
+  const handleResetProfileMetrics = async () => {
     sessionProfileStore.profileMetricsOverride = {};
-    setProfileMetricsOverride({});
+    await updateProfile({ profileMetricsOverride: {} });
     setMetricToast('Profile metrics reset to automatic');
   };
 
-  const persistIdentity = (next: {
+  const persistIdentity = async (next: {
     workEmail: string;
     linkedinUrl: string;
     githubUrl: string;
@@ -949,13 +1026,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     sessionProfileStore.linkedinUrl = next.linkedinUrl;
     sessionProfileStore.githubUrl = next.githubUrl;
     sessionProfileStore.socialLinks = next.socialLinks;
-    setWorkEmail(next.workEmail);
-    setLinkedinUrl(next.linkedinUrl);
-    setGithubUrl(next.githubUrl);
-    setSocialLinks(next.socialLinks);
+    return updateProfile({
+      workEmail: next.workEmail,
+      linkedinUrl: next.linkedinUrl,
+      githubUrl: next.githubUrl,
+      socialLinks: next.socialLinks,
+    });
   };
 
-  const handleSaveAchievements = (
+  const handleSaveAchievements = async (
     nextAchievements: AchievementItem[],
     nextMetrics: AchievementMetrics,
     options?: { silent?: boolean }
@@ -963,14 +1042,17 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     const countChanged = nextAchievements.length !== achievements.length;
     sessionProfileStore.achievements = nextAchievements;
     sessionProfileStore.achievementMetrics = nextMetrics;
-    setAchievements(nextAchievements);
-    setAchievementMetrics(nextMetrics);
+    const patch: Parameters<typeof updateProfile>[0] = {
+      achievements: nextAchievements,
+      achievementMetrics: nextMetrics,
+    };
     if (countChanged && profileMetricsOverride.achievements !== undefined) {
       const updatedOverride: ProfileMetricsOverride = { ...profileMetricsOverride };
       delete updatedOverride.achievements;
       sessionProfileStore.profileMetricsOverride = updatedOverride;
-      setProfileMetricsOverride(updatedOverride);
+      patch.profileMetricsOverride = updatedOverride;
     }
+    const result = await updateProfile(patch);
     const wasProfileMissionReady = gamificationService.isMissionReady('task_profile_complete');
     sessionProfileStore.userBio = userBio;
     sessionProfileStore.userTitle = userTitle;
@@ -994,7 +1076,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         'You completed "Complete Your Profile". Tap Claim +1 Slot in Earn Servers!'
       );
     } else if (!options?.silent) {
-      setMetricToast('Key achievements updated');
+      setMetricToast(
+        result.syncedToCloud
+          ? 'Achievements saved & synced across devices'
+          : 'Achievements saved · Sign in to sync across devices'
+      );
       notificationService.playSentChime();
     }
   };
@@ -1033,7 +1119,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   return (
     <div
       data-tab-scroller="profile"
-      className="flex flex-col flex-1 h-full min-h-0 bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-y-auto"
+      className="flex flex-col flex-1 h-full min-h-0 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-y-auto"
     >
       {/* Full-Bleed Architectural Cover Banner matching reference design */}
       <div
@@ -1059,38 +1145,27 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         {/* Subtle depth gradient for button legibility */}
         <div className="absolute inset-0 bg-gradient-to-b from-slate-900/20 via-transparent to-slate-950/25 pointer-events-none" />
 
-        {/* Floating Top-Left Back Button */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (onBack) {
-              onBack();
-            } else {
-              const scroller = document.querySelector<HTMLElement>('[data-tab-scroller="profile"]');
-              scroller?.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-          }}
-          className="absolute left-4 top-11 z-20 w-9 h-9 rounded-full bg-white/80 hover:bg-white dark:bg-slate-900/75 dark:hover:bg-slate-900 backdrop-blur-md text-slate-900 dark:text-white flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer"
-          title="Back"
-          aria-label="Go back"
-        >
-          <ChevronLeft className="w-5 h-5 stroke-[2.2] -ml-0.5" />
-        </button>
-
-        {/* Floating Top-Right Change Cover Camera & Three Vertical Dots Menu */}
+        {/* Floating Top-Right Share Profile & Three Vertical Dots Menu */}
         <div className="absolute right-4 top-11 z-20 flex items-center gap-2">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setShowCoverModal(true);
+              handleShareProfile();
             }}
-            className="w-9 h-9 rounded-full bg-slate-700/65 hover:bg-slate-800/85 backdrop-blur-md text-white flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer"
-            title="Change cover photo"
-            aria-label="Change cover photo"
+            className={`w-9 h-9 rounded-full backdrop-blur-md text-white flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer ${
+              shareCopied
+                ? 'bg-emerald-600/90 hover:bg-emerald-700/90'
+                : 'bg-slate-700/65 hover:bg-slate-800/85'
+            }`}
+            title={shareCopied ? 'Profile link copied' : 'Share profile'}
+            aria-label={shareCopied ? 'Profile link copied' : 'Share profile'}
           >
-            <Camera className="w-[18px] h-[18px] stroke-[1.9]" />
+            {shareCopied ? (
+              <Check className="w-[18px] h-[18px] stroke-[2.2]" />
+            ) : (
+              <Share2 className="w-[17px] h-[17px] stroke-[2]" />
+            )}
           </button>
 
           <button
@@ -1110,7 +1185,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       </div>
 
       {/* Overlapping Curved White Hero Surface */}
-      <div className="relative z-10 -mt-5 rounded-t-[24px] bg-white dark:bg-slate-900 border-b border-slate-100/90 dark:border-slate-800/80 shrink-0">
+      <div className="relative z-10 -mt-5 rounded-t-[24px] bg-white dark:bg-slate-900 dark:border-b dark:border-slate-800/80 shrink-0">
         <div className="max-w-lg mx-auto w-full px-5 pt-0 pb-3 text-left">
           {/* Avatar + Right Action Pills */}
           <div className="flex items-start justify-between gap-3">
@@ -1142,7 +1217,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <button
                 type="button"
                 onClick={handleOpenEditProfileSheet}
-                className="px-4 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-900 dark:text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors cursor-pointer active:scale-95"
+                className="px-4 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-900 dark:text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors cursor-pointer active:scale-95 touch-manipulation"
               >
                 <PencilLine className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 stroke-[2]" />
                 <span>Edit Profile</span>
@@ -1150,7 +1225,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setShowQrModal(true)}
-                className="w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 flex items-center justify-center shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors cursor-pointer active:scale-95 shrink-0"
+                className="w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 flex items-center justify-center shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors cursor-pointer active:scale-95 shrink-0 touch-manipulation"
                 title="View Public QR Card"
                 aria-label="View Public QR Card"
               >
@@ -1368,7 +1443,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 }
               }}
               className="w-full px-[11px] py-4 rounded-[22px] bg-white dark:bg-slate-900 border border-[#E0D9FF] dark:border-slate-800 shadow-[0_6px_24px_rgba(91,53,248,0.08)] hover:border-[#C4B5FD] dark:hover:border-indigo-700/70 transition-all cursor-pointer text-left"
-              title="Open Boost & Viewer Insights"
+              title="Open Profile Insights"
             >
               {/* Top Row: Icon + Title + 7d/30d Toggle */}
               <div className="flex items-center justify-between gap-2">
@@ -1377,7 +1452,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     <Eye className="w-[18px] h-[18px] stroke-[2]" />
                   </div>
                   <span className="text-[15px] font-bold text-slate-950 dark:text-white tracking-tight truncate">
-                    Profile Visibility &amp; Boost
+                    Profile Insights
                   </span>
                 </div>
 
@@ -1499,7 +1574,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     )}
                   </div>
                   <span className="text-[11.5px] sm:text-[12px] font-medium text-slate-700 dark:text-slate-300 truncate">
-                    +14 founders &amp; VCs viewed
+                    +14 peers viewed
                   </span>
                 </div>
 
@@ -1511,23 +1586,23 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           );
         })()}
 
-        {/* Section 1: Professional Identity & Credentials */}
+        {/* Section 1: Verified Links */}
         <div className="px-[11px] py-4 rounded-[22px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-[#F2EFFF] dark:bg-indigo-950/70 text-[#5B35F8] dark:text-[#818CF8] flex items-center justify-center shrink-0">
                 <Building2 className="w-5 h-5" />
               </div>
-              <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider truncate">
-                Identity &amp; Credentials
+              <span className="text-[15px] font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                Verified Links
               </span>
             </div>
             <button
               type="button"
               onClick={() => setShowEditIdentityModal(true)}
               className="px-2.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-semibold flex items-center gap-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors cursor-pointer active:scale-95 shrink-0"
-              title="Edit Identity, Credentials & Social Links"
-              aria-label="Edit Identity, Credentials and Social Links"
+              title="Edit Verified Links"
+              aria-label="Edit Verified Links"
             >
               <PencilLine className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 stroke-[2]" />
               <span>Edit</span>
@@ -1727,7 +1802,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <Trophy className="w-5 h-5" />
               </div>
               <h3 className="text-[15px] font-bold text-slate-900 dark:text-white truncate leading-tight">
-                Key Achievements
+                Talent Showcase
               </h3>
             </div>
             <button
@@ -1737,8 +1812,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 setShowEditAchievementsModal(true);
               }}
               className="px-2.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-semibold flex items-center gap-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors cursor-pointer active:scale-95 shrink-0"
-              title="Edit Key Achievements"
-              aria-label="Edit Key Achievements"
+              title="Edit Talent Showcase"
+              aria-label="Edit Talent Showcase"
             >
               <PencilLine className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 stroke-[2]" />
               <span>Edit</span>
@@ -2019,7 +2094,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                               Connected Devices
                             </span>
                             <span className="text-[11.5px] text-slate-500 dark:text-slate-400 block truncate mt-0.5">
-                              MacBook Pro, iPhone 17 Pro, iPad Pro
+                              {authUser
+                                ? `${syncedDevices.length || 1} synced · ${authUser.email || 'Cloud Sync active'}`
+                                : 'Sign in with Google to sync across devices'}
                             </span>
                           </div>
                         </div>
@@ -2108,8 +2185,21 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     </div>
                   </div>
 
-                  {/* Sign Out & Version Footer */}
+                  {/* Reset & Sign Out Footer */}
                   <div className="pt-2 pb-1 flex flex-col items-center justify-center text-center space-y-2">
+                    {onResetToDefaults && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowSettingsMenu(false);
+                          setActiveSettingsSection(null);
+                          onResetToDefaults();
+                        }}
+                        className="px-4 py-1.5 rounded-xl text-[13px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors cursor-pointer"
+                      >
+                        Reset to Default State
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
@@ -2215,80 +2305,73 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               ) : activeSettingsSection === 'devices' ? (
                 <div className="space-y-3">
                   <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                        Active Mesh Hardware
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                        {authUser ? authUser.email || 'Cloud Sync Active' : 'Cross-Device Cloud Sync'}
                       </span>
-                      <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-                        3 Synced
+                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${
+                        authUser
+                          ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                          : 'text-amber-600 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                      }`}>
+                        {authUser ? `${syncedDevices.length} Synced` : 'Local Only'}
                       </span>
                     </div>
 
-                    <div className="space-y-2.5 text-xs">
-                      <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Laptop className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                          <div className="min-w-0">
-                            <span className="font-semibold text-slate-800 dark:text-slate-200 block truncate">
-                              MacBook Pro 16&quot; (M3 Max)
-                            </span>
-                            <span className="text-[10.5px] text-slate-400 block truncate">
-                              Verified Mesh Key · Desktop Relay
-                            </span>
+                    <div className="space-y-2 text-xs">
+                      {syncedDevices.map((device) => (
+                        <div
+                          key={device.id}
+                          className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            {device.type === 'desktop' ? (
+                              <Laptop className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                            ) : device.type === 'tablet' ? (
+                              <Tablet className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                            ) : (
+                              <Smartphone className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            )}
+                            <div className="min-w-0">
+                              <span className="font-semibold text-slate-800 dark:text-slate-200 block truncate">
+                                {device.name}
+                              </span>
+                              <span className="text-[10.5px] text-slate-400 block truncate">
+                                {device.os}
+                              </span>
+                            </div>
                           </div>
+                          <span className={`text-[11px] font-semibold shrink-0 ${device.isCurrent ? 'text-emerald-600' : 'text-slate-400'}`}>
+                            {device.isCurrent ? 'This Device' : device.lastSync}
+                          </span>
                         </div>
-                        <span className="text-[11px] text-emerald-600 font-semibold shrink-0">
-                          Active Now
-                        </span>
-                      </div>
-
-                      <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Smartphone className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                          <div className="min-w-0">
-                            <span className="font-semibold text-slate-800 dark:text-slate-200 block truncate">
-                              iPhone 17 Pro
-                            </span>
-                            <span className="text-[10.5px] text-slate-400 block truncate">
-                              Primary Hardware Enclave · Biometrics Linked
-                            </span>
-                          </div>
-                        </div>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium shrink-0">
-                          This Device
-                        </span>
-                      </div>
-
-                      <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Tablet className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                          <div className="min-w-0">
-                            <span className="font-semibold text-slate-800 dark:text-slate-200 block truncate">
-                              iPad Pro 13&quot;
-                            </span>
-                            <span className="text-[10.5px] text-slate-400 block truncate">
-                              Encrypted Companion · Auto-Sync Enabled
-                            </span>
-                          </div>
-                        </div>
-                        <span className="text-[11px] text-slate-400 shrink-0">
-                          Synced 10m ago
-                        </span>
-                      </div>
+                      ))}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowSettingsMenu(false);
-                        setActiveSettingsSection(null);
-                        onOpenDeviceSync();
-                      }}
-                      className="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      <span>Manage Device Sync &amp; Passkeys</span>
-                    </button>
+                    {!authUser ? (
+                      <button
+                        type="button"
+                        onClick={() => void signInWithGoogle()}
+                        disabled={isSigningIn}
+                        className="w-full py-2.5 px-3 rounded-xl bg-[#633BF5] hover:bg-[#522CD6] disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs touch-manipulation"
+                      >
+                        {isSigningIn ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Cloud className="w-3.5 h-3.5" />}
+                        <span>{isSigningIn ? 'Signing in...' : 'Sign in with Google to Sync Devices'}</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowSettingsMenu(false);
+                          setActiveSettingsSection(null);
+                          onOpenDeviceSync();
+                        }}
+                        className="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs touch-manipulation"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        <span>Manage Cross-Device Sync</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               ) : activeSettingsSection === 'vault' ? (
@@ -2610,54 +2693,56 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         initialPlanTab={planModalTargetTab}
       />
 
-      {/* Professional Cover Background Selector Modal (Expanded Screen Size) */}
-      {showCoverModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200"
-          onClick={() => setShowCoverModal(false)}
-        >
+      {/* Professional Cover Background Selector Modal (Portaled for Smartphone Reliability) */}
+      {showCoverModal &&
+        createPortal(
           <div
-            className="w-full max-w-lg h-[90dvh] sm:h-[86dvh] bg-white dark:bg-slate-900 rounded-t-[30px] sm:rounded-[30px] shadow-2xl border border-slate-200/80 dark:border-slate-800 text-left relative overflow-hidden flex flex-col"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowCoverModal(false);
+            }}
           >
-            <input
-              ref={coverFileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleUploadCoverFile}
-              className="hidden"
-            />
+            <div
+              className="w-full max-w-[436px] max-h-[min(90dvh,736px)] bg-white dark:bg-slate-900 rounded-[28px] shadow-2xl border border-slate-200/80 dark:border-slate-800 text-left relative overflow-hidden flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <input
+                ref={coverFileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleUploadCoverFile}
+                className="hidden"
+              />
 
-            {/* Drag Handle */}
-            <div className="flex justify-center pt-2.5 pb-1 shrink-0">
-              <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-slate-700" />
-            </div>
-
-            <div className="px-5 pt-1.5 pb-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                  <Camera className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-[17px] font-bold text-slate-900 dark:text-white font-display leading-tight">
-                    Profile Cover Background
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Upload your own image or pick a verified backdrop
-                  </p>
-                </div>
+              {/* Drag Handle */}
+              <div className="flex justify-center pt-2.5 pb-1 shrink-0">
+                <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-slate-700" />
               </div>
-              <button
-                type="button"
-                onClick={() => setShowCoverModal(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                aria-label="Close Profile Cover Background"
-              >
-                <X className="w-4 h-4 stroke-[2.2]" />
-              </button>
-            </div>
 
-            <div className="px-5 py-4 space-y-3 flex-1 min-h-0 overflow-y-auto">
+              <div className="px-5 pt-1.5 pb-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                    <Camera className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-[17px] font-bold text-slate-900 dark:text-white font-display leading-tight">
+                      Profile Cover Background
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Upload your own image or pick a verified backdrop
+                    </p>
+                  </div>
+                </div>
+                <TapButton
+                  onAction={() => setShowCoverModal(false)}
+                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  aria-label="Close Profile Cover Background"
+                >
+                  <X className="w-4 h-4 stroke-[2.2]" />
+                </TapButton>
+              </div>
+
+              <div className="px-5 py-4 space-y-3 flex-1 min-h-0 overflow-y-auto overscroll-contain">
               {/* Current Cover Live Preview */}
               <div className="relative w-full h-36 sm:h-40 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-slate-900 shadow-xs">
                 <img
@@ -2757,64 +2842,67 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               })}
             </div>
 
-            <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowCoverModal(false)}
-                className="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+            <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <TapButton
+                onAction={() => setShowCoverModal(false)}
+                disabled={isUploadingImage}
+                className="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer touch-manipulation"
               >
-                Cancel
-              </button>
+                {isUploadingImage ? 'Optimizing image...' : 'Cancel'}
+              </TapButton>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
-      {/* Professional Photo, Frames & AI Profile Customizer Bottom-Sheet Modal (Edit Profile Screen Style) */}
-      {showAvatarModal && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
-          onClick={() => setShowAvatarModal(false)}
-        >
+      {/* Professional Photo, Frames & AI Profile Customizer Bottom-Sheet Modal (Portaled for Smartphone Reliability) */}
+      {showAvatarModal &&
+        createPortal(
           <div
-            className="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-[28px] shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden text-left flex flex-col max-h-[88dvh]"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] bg-slate-950/55 backdrop-blur-[2px] flex items-center justify-center p-2.5 sm:p-4 animate-in fade-in duration-150"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowAvatarModal(false);
+            }}
           >
-            <input
-              ref={avatarFileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleUploadAvatarFile}
-              className="hidden"
-            />
+            <div
+              className="w-full max-w-[436px] bg-white dark:bg-slate-900 rounded-[28px] shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden text-left flex flex-col max-h-[min(90dvh,736px)]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <input
+                ref={avatarFileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleUploadAvatarFile}
+                className="hidden"
+              />
 
-            {/* Drag Handle */}
-            <div className="flex justify-center pt-2.5 pb-1 shrink-0">
-              <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-slate-700" />
-            </div>
-
-            {/* Header (Matching Edit Profile Screen) */}
-            <div className="px-5 pt-1 pb-3.5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3 shrink-0">
-              <div>
-                <h3 className="text-[18px] font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
-                  Professional Photo &amp; Frames
-                </h3>
-                <p className="text-[12.5px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Upload a new photo, choose a frame, or customize with AI
-                </p>
+              {/* Drag Handle */}
+              <div className="flex justify-center pt-2.5 pb-1 shrink-0">
+                <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-slate-700" />
               </div>
-              <button
-                type="button"
-                onClick={() => setShowAvatarModal(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                aria-label="Close Professional Photo & Frames"
-              >
-                <X className="w-4 h-4 stroke-[2.2]" />
-              </button>
-            </div>
 
-            {/* Scrollable Body */}
-            <div className="px-5 py-4 space-y-4 overflow-y-auto flex-1 min-h-0">
+              {/* Header (Matching Edit Profile Screen) */}
+              <div className="px-5 pt-1 pb-3.5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3 shrink-0">
+                <div>
+                  <h3 className="text-[18px] font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
+                    Professional Photo &amp; Frames
+                  </h3>
+                  <p className="text-[12.5px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    Upload a new photo, choose a frame, or customize with AI
+                  </p>
+                </div>
+                <TapButton
+                  onAction={() => setShowAvatarModal(false)}
+                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  aria-label="Close Professional Photo & Frames"
+                >
+                  <X className="w-4 h-4 stroke-[2.2]" />
+                </TapButton>
+              </div>
+
+              {/* Scrollable Body */}
+              <div className="px-5 py-4 space-y-4 overflow-y-auto overscroll-contain flex-1 min-h-0">
               {/* Live Circular Preview + Upload Actions */}
               <div className="pb-4 flex flex-col items-center gap-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="relative w-28 h-28 rounded-full overflow-hidden border-[4px] border-slate-100 dark:border-slate-800 shadow-lg bg-slate-100 dark:bg-slate-800">
@@ -2979,153 +3067,164 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               </div>
             </div>
 
-            {/* Footer Actions (Matching Edit Profile Screen) */}
-            <div className="px-5 pt-2.5 pb-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowAvatarModal(false)}
-                className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[13.5px] font-semibold transition-colors cursor-pointer"
+            {/* Footer Actions (Always pinned & responsive on smartphones) */}
+            <div className="px-5 pt-3 pb-[max(1.1rem,env(safe-area-inset-bottom))] border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-end gap-2.5 shrink-0">
+              <TapButton
+                onAction={() => setShowAvatarModal(false)}
+                className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[13.5px] font-semibold transition-colors cursor-pointer touch-manipulation"
               >
                 Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveAvatarAndFrame}
-                className="px-6 py-2.5 rounded-full bg-[#6C2CF6] hover:bg-[#5A1EE0] active:scale-[0.98] text-white text-[13.5px] font-semibold shadow-sm transition-all cursor-pointer"
+              </TapButton>
+              <TapButton
+                onAction={() => void handleSaveAvatarAndFrame()}
+                disabled={isSavingProfile || isUploadingImage}
+                className="px-6 py-2.5 rounded-full bg-[#6C2CF6] hover:bg-[#5A1EE0] disabled:opacity-60 active:scale-[0.98] text-white text-[13.5px] font-semibold shadow-sm transition-all cursor-pointer touch-manipulation"
               >
-                Save
-              </button>
+                {isSavingProfile ? 'Saving...' : isUploadingImage ? 'Optimizing...' : 'Save'}
+              </TapButton>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
-      {/* Edit Profile Bottom-Sheet Modal (Matching attached design + Institutions) */}
-      {isEditing && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
-          onClick={() => setIsEditing(false)}
-        >
+      {/* Edit Profile Modal (Portaled + Keyboard-Safe Touch Handling for Smartphones & Laptops) */}
+      {isEditing &&
+        createPortal(
           <div
-            className="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-[28px] shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden text-left"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] bg-slate-950/55 backdrop-blur-[2px] flex items-center justify-center p-2.5 sm:p-4 animate-in fade-in duration-150"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setIsEditing(false);
+            }}
           >
-            {/* Drag Handle */}
-            <div className="flex justify-center pt-2.5 pb-1">
-              <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-slate-700" />
-            </div>
-
-            {/* Header */}
-            <div className="px-5 pt-1 pb-3.5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-[18px] font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
-                  Edit Profile
-                </h3>
-                <p className="text-[12.5px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Updates apply immediately to your card
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsEditing(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                aria-label="Close Edit Profile"
-              >
-                <X className="w-4 h-4 stroke-[2.2]" />
-              </button>
-            </div>
-
-            {/* Form Body */}
-            <div className="px-5 py-4 space-y-3.5 max-h-[68vh] overflow-y-auto">
-              <div>
-                <label className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                  Display Name
-                </label>
-                <input
-                  type="text"
-                  value={editDisplayName}
-                  onChange={(e) => setEditDisplayName(e.target.value)}
-                  placeholder="Jennies Vance"
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 text-[13.5px] text-slate-900 dark:text-white focus:outline-none focus:border-[#6C2CF6] transition-colors"
-                />
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleSaveInlineProfile();
+              }}
+              className="w-full max-w-[436px] max-h-[min(92dvh,736px)] bg-white dark:bg-slate-900 rounded-[28px] shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden text-left flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Drag Handle */}
+              <div className="flex justify-center pt-2.5 pb-1 shrink-0">
+                <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-slate-700" />
               </div>
 
-              <div>
-                <label className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                  Role &amp; Focus
-                </label>
-                <input
-                  type="text"
-                  value={editRoleTitle}
-                  onChange={(e) => setEditRoleTitle(e.target.value)}
-                  placeholder="Head of AI Product & Systems Architecture"
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 text-[13.5px] text-slate-900 dark:text-white focus:outline-none focus:border-[#6C2CF6] transition-colors"
-                />
+              {/* Header */}
+              <div className="px-5 pt-1 pb-3.5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3 shrink-0">
+                <div className="min-w-0">
+                  <h3 className="text-[18px] font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
+                    Edit Profile
+                  </h3>
+                  <p className="text-[12.5px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                    Updates apply immediately to your card
+                  </p>
+                </div>
+                <TapButton
+                  onAction={() => setIsEditing(false)}
+                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  aria-label="Close Edit Profile"
+                >
+                  <X className="w-4 h-4 stroke-[2.2]" />
+                </TapButton>
               </div>
 
-              <div>
-                <label className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                  Bio
-                </label>
-                <textarea
-                  rows={3}
-                  value={editBioText}
-                  onChange={(e) => setEditBioText(e.target.value)}
-                  placeholder="Write a short bio..."
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 text-[13.5px] text-slate-900 dark:text-white leading-relaxed focus:outline-none focus:border-[#6C2CF6] transition-colors resize-none"
-                />
-              </div>
+              {/* Form Body */}
+              <div className="px-5 py-4 space-y-3.5 flex-1 min-h-0 overflow-y-auto overscroll-contain">
+                <div>
+                  <label className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                    Display Name
+                  </label>
+                  <input
+                    type="text"
+                    value={editDisplayName}
+                    onChange={(e) => setEditDisplayName(e.target.value)}
+                    placeholder="Jennies Vance"
+                    maxLength={100}
+                    className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 text-[16px] sm:text-[14px] text-slate-900 dark:text-white focus:outline-none focus:border-[#6C2CF6] transition-colors"
+                  />
+                </div>
 
-              {/* Institutions (Cronium Infrastructure Core & Stanford AI Lab Alum) */}
-              <div>
-                <label className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                  Institutions
-                </label>
-                <div className="space-y-2">
-                  <div className="relative flex items-center">
-                    <Landmark className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
-                    <input
-                      type="text"
-                      value={editInstitutionPrimary}
-                      onChange={(e) => setEditInstitutionPrimary(e.target.value)}
-                      placeholder="Cronium Infrastructure Core"
-                      className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 text-[13.5px] text-slate-900 dark:text-white focus:outline-none focus:border-[#6C2CF6] transition-colors"
-                    />
-                  </div>
-                  <div className="relative flex items-center">
-                    <GraduationCap className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
-                    <input
-                      type="text"
-                      value={editInstitutionSecondary}
-                      onChange={(e) => setEditInstitutionSecondary(e.target.value)}
-                      placeholder="Stanford AI Lab Alum"
-                      className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 text-[13.5px] text-slate-900 dark:text-white focus:outline-none focus:border-[#6C2CF6] transition-colors"
-                    />
+                <div>
+                  <label className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                    Role &amp; Focus
+                  </label>
+                  <input
+                    type="text"
+                    value={editRoleTitle}
+                    onChange={(e) => setEditRoleTitle(e.target.value)}
+                    placeholder="Head of AI Product & Systems Architecture"
+                    maxLength={160}
+                    className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 text-[16px] sm:text-[14px] text-slate-900 dark:text-white focus:outline-none focus:border-[#6C2CF6] transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                    Bio
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={editBioText}
+                    onChange={(e) => setEditBioText(e.target.value)}
+                    placeholder="Write a short bio..."
+                    maxLength={600}
+                    className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 text-[16px] sm:text-[14px] text-slate-900 dark:text-white leading-relaxed focus:outline-none focus:border-[#6C2CF6] transition-colors resize-none"
+                  />
+                </div>
+
+                {/* Institutions (Cronium Infrastructure Core & Stanford AI Lab Alum) */}
+                <div>
+                  <label className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                    Institutions
+                  </label>
+                  <div className="space-y-2">
+                    <div className="relative flex items-center">
+                      <Landmark className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={editInstitutionPrimary}
+                        onChange={(e) => setEditInstitutionPrimary(e.target.value)}
+                        placeholder="Cronium Infrastructure Core"
+                        maxLength={95}
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 text-[16px] sm:text-[14px] text-slate-900 dark:text-white focus:outline-none focus:border-[#6C2CF6] transition-colors"
+                      />
+                    </div>
+                    <div className="relative flex items-center">
+                      <GraduationCap className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={editInstitutionSecondary}
+                        onChange={(e) => setEditInstitutionSecondary(e.target.value)}
+                        placeholder="Stanford AI Lab Alum"
+                        maxLength={95}
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 text-[16px] sm:text-[14px] text-slate-900 dark:text-white focus:outline-none focus:border-[#6C2CF6] transition-colors"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Footer Actions */}
-            <div className="px-5 pt-2 pb-5 flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setIsEditing(false)}
-                className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[13.5px] font-semibold transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveInlineProfile}
-                className="px-6 py-2.5 rounded-full bg-[#6C2CF6] hover:bg-[#5A1EE0] active:scale-[0.98] text-white text-[13.5px] font-semibold shadow-sm transition-all cursor-pointer"
-              >
-                Save
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+              {/* Sticky Footer Actions (Guaranteed immediate Save & Cancel on smartphones & laptops) */}
+              <div className="px-5 pt-3 pb-[max(1.1rem,env(safe-area-inset-bottom))] border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-end gap-2.5 shrink-0">
+                <TapButton
+                  onAction={() => setIsEditing(false)}
+                  className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[13.5px] font-semibold transition-colors cursor-pointer touch-manipulation"
+                >
+                  Cancel
+                </TapButton>
+                <TapButton
+                  onAction={() => void handleSaveInlineProfile()}
+                  disabled={isSavingProfile}
+                  className="px-6 py-2.5 rounded-full bg-[#6C2CF6] hover:bg-[#5A1EE0] disabled:opacity-60 active:scale-[0.98] text-white text-[13.5px] font-semibold shadow-sm transition-all cursor-pointer touch-manipulation"
+                >
+                  {isSavingProfile ? 'Saving...' : 'Save'}
+                </TapButton>
+              </div>
+            </form>
+          </div>,
+          document.body
+        )}
 
       {/* Boost & Viewer Insights Bottom-Sheet Modal (Matching attached design with Blurred Profiles & Subscribe Bar) */}
       {showImpressionsModal && (() => {
@@ -3197,7 +3296,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h3 className="text-[18px] font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
-                      Boost &amp; Viewer Insights
+                      Profile Insights
                     </h3>
                     <span className="px-2 py-0.5 rounded-full bg-[#F2ECFF] dark:bg-violet-950/70 text-[#6C2CF6] dark:text-violet-300 text-[11px] font-bold">
                       {activeOption.id}
@@ -3219,7 +3318,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   type="button"
                   onClick={() => setShowImpressionsModal(false)}
                   className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                  aria-label="Close Boost & Viewer Insights"
+                  aria-label="Close Profile Insights"
                 >
                   <X className="w-4 h-4 stroke-[2.2]" />
                 </button>
@@ -3520,10 +3619,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         linkedinUrl={linkedinUrl}
         githubUrl={githubUrl}
         socialLinks={socialLinks}
-        onSave={(data, options) => {
+        onSave={async (data, options) => {
           const scroller = document.querySelector<HTMLElement>('[data-tab-scroller="profile"]');
           const preservedScrollTop = scroller ? scroller.scrollTop : null;
-          persistIdentity(data);
+          const result = await persistIdentity(data);
           const wasProfileMissionReady = gamificationService.isMissionReady('task_profile_complete');
           gamificationService.recordProfileUpdate({
             bio: userBio,
@@ -3557,7 +3656,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               'You completed "Complete Your Profile". Tap Claim +1 Slot in Earn Servers!'
             );
           } else if (!options?.silent) {
-            setMetricToast('Identity & links updated');
+            setMetricToast(
+              result.syncedToCloud
+                ? 'Verified links saved & synced across devices'
+                : 'Verified links saved · Sign in to sync across devices'
+            );
             notificationService.playSentChime();
           }
         }}
@@ -3637,7 +3740,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               id: member.id,
               name: member.name,
               avatar: member.avatar,
-              status: 'online',
+              status: selectedConnectionProfile.status || 'online',
               customStatus: member.role,
               bio: selectedConnectionProfile.bio,
             });

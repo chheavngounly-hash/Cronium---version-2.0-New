@@ -2,6 +2,11 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
+import { ProfileSyncProvider } from './contexts/ProfileSyncContext';
+import {
+  DEFAULT_STATE_RESET_EPOCH,
+  STATE_RESET_EPOCH_STORAGE_KEY,
+} from './services/profileSyncService';
 import './index.css';
 
 declare global {
@@ -29,16 +34,44 @@ function attemptStaleChunkRecovery() {
 }
 
 if (typeof window !== 'undefined') {
-  // Always start fresh in original form after any user engagement on previous sessions
   try {
+    const appliedResetEpoch = window.localStorage.getItem(STATE_RESET_EPOCH_STORAGE_KEY);
+    const shouldResetAllPersistedEdits = appliedResetEpoch !== DEFAULT_STATE_RESET_EPOCH;
+
+    // Preserve cross-device synced profile and persistent device identity across reloads
+    // AFTER the baseline default-state reset epoch has been applied.
+    const PRESERVED_STORAGE_KEYS = shouldResetAllPersistedEdits
+      ? new Set(['cronium_device_id_v1'])
+      : new Set([
+          'cronium_synced_profile_v2',
+          'cronium_device_id_v1',
+          STATE_RESET_EPOCH_STORAGE_KEY,
+        ]);
+
     const keysToRemove: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
       const key = window.localStorage.key(i);
-      if (key && key.startsWith('cronium_')) {
+      if (key && key.startsWith('cronium_') && !PRESERVED_STORAGE_KEYS.has(key)) {
         keysToRemove.push(key);
       }
     }
     keysToRemove.forEach((key) => window.localStorage.removeItem(key));
+
+    if (shouldResetAllPersistedEdits) {
+      window.localStorage.setItem(STATE_RESET_EPOCH_STORAGE_KEY, DEFAULT_STATE_RESET_EPOCH);
+      try {
+        const sessionKeysToRemove: string[] = [];
+        for (let i = 0; i < window.sessionStorage.length; i++) {
+          const sKey = window.sessionStorage.key(i);
+          if (sKey && sKey.startsWith('cronium_')) {
+            sessionKeysToRemove.push(sKey);
+          }
+        }
+        sessionKeysToRemove.forEach((sKey) => window.sessionStorage.removeItem(sKey));
+      } catch {
+        // ignore restricted sessionStorage
+      }
+    }
   } catch {
     // ignore restricted storage environments
   }
@@ -66,7 +99,9 @@ if (rootElement) {
   ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
       <AppErrorBoundary>
-        <App />
+        <ProfileSyncProvider>
+          <App />
+        </ProfileSyncProvider>
       </AppErrorBoundary>
     </React.StrictMode>
   );

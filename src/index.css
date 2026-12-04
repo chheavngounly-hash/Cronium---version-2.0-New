@@ -78,6 +78,12 @@
     font-family: inherit;
     touch-action: manipulation;
   }
+
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
 }
 
 /* Smooth momentum scrolling & scroll chaining prevention on mobile panes */
@@ -87,11 +93,9 @@
   overscroll-behavior-y: contain;
 }
 
-/* Skip offscreen layout & paint work for long feed lists */
+/* Stable layout containment for smooth bottom-to-top scrolling across devices */
 .feed-card-opt {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 400px;
-  contain: layout style paint;
+  contain: style;
 }
 
 /* Custom scrollbars for clean UI */
@@ -133,3 +137,27 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+@keyframes typingDotWave {
+  0%, 60%, 100% {
+    transform: translateY(0) scale(0.88);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px) scale(1.08);
+    opacity: 1;
+  }
+}
+
+.typing-dot {
+  animation: typingDotWave 1.25s ease-in-out infinite;
+}
+
+.typing-dot-delay-1 {
+  animation-delay: 0.16s;
+}
+
+.typing-dot-delay-2 {
+  animation-delay: 0.32s;
+}
+
